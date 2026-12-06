@@ -1,0 +1,639 @@
+---
+title: "MODELOS DE REGRESION CON CARET"
+subtitle: "ACTIVIDADES"
+author: 
+  - name: Luisa Fernanda Ferreira Giraldo<br>Maria Alejandra Ramirez Espinoza<br>Jenifer Vanesa Ospina Lopez<br>Diana Cristina Patiño Loaiza
+    affiliation: "Escuela Superior de Administracion Publica"
+    affiliation-url: "https://www.esap.edu.co/"
+date: today
+lang: es
+title-block-banner: "#98b6ed"
+
+format:
+  html:
+    page-layout: full
+    fontsize: 14pt
+    toc: true
+    toc-depth: 3
+    toc-location: right
+    number-sections: true
+    code-fold: true
+    code-summary: "Ver código"
+    theme: dark
+    highlight-style: monokai
+    html-math-method: katex
+    smooth-scroll: true
+    link-external-newwindow: true
+    code-overflow: scroll
+    favicon: favicon.ico
+    css: estilos.css
+    
+editor: visual
+
+knitr:
+  opts_chunk:
+    message: false
+    warning: false
+    fig.align: center
+    fig.width: 6
+    fig.height: 6
+    out.width: "80%"
+---
+
+```{=html}
+<div style="position:absolute; top:10px; right:10px;">
+<img src="Logo_Esap.png" width="150">
+</div>
+```
+
+```{=html}
+<style>
+body{
+  background-color:#f7f6ed;
+  font-size:130%;
+  text-align:justify;
+}
+</style>
+```
+
+# .Introducción
+
+El presente trabajo desarrolla las actividades propuestas en el punto 11 del material *Construcción de modelos de regresión con caret*. Se abordan los conceptos de entrenamiento, evaluación, hiperparámetros y validación cruzada; posteriormente se modifica el ejemplo de clase, se construye un ejercicio de predicción de costos de atención ciudadana y se realiza un análisis crítico sobre la equidad de los modelos predictivos en municipios rurales y urbanos.
+
+Los ejercicios de simulación tienen fines académicos. Por tanto, las bases generadas no representan información real de una alcaldía o gobernación y sus resultados no deben utilizarse como cifras oficiales.
+
+# .Preparación del entorno de trabajo
+Se utilizarán los paquetes `caret`, `tidyverse`, `rpart`, `randomForest` y `knitr`.
+
+
+```{r}
+paquetes <- c("caret", "tidyverse", "rpart", "randomForest", "knitr")
+
+faltantes <- paquetes[!paquetes %in% rownames(installed.packages())]
+if (length(faltantes) > 0) {
+  install.packages(faltantes, dependencies = TRUE)
+}
+
+invisible(lapply(paquetes, library, character.only = TRUE))
+```
+
+# .Actividad 1. Comprensión conceptual
+
+A continuación se responden con palabras propias las siete preguntas planteadas en la guía.
+
+## 1. ¿Cuál es la diferencia entre entrenar y evaluar un modelo de regresión?
+
+Entrenar un modelo consiste en utilizar datos conocidos para que el algoritmo aprenda la relación entre las variables explicativas y la variable que se desea predecir. Evaluar consiste en comprobar qué tan bien funciona el modelo al comparar sus predicciones con los valores reales de observaciones que no se utilizaron para ajustarlo. En otras palabras, el entrenamiento permite aprender y la evaluación permite medir el desempeño.
+
+## 2. ¿Por qué se debe reservar un conjunto de prueba?
+
+Se reserva un conjunto de prueba para comprobar el comportamiento del modelo con datos que no participaron en el entrenamiento ni en la selección de sus parámetros. Así se obtiene una valoración más independiente de su capacidad para predecir casos nuevos y se reduce el riesgo de confiar demasiado en resultados obtenidos con los mismos datos usados para construirlo.
+
+## 3. ¿Qué es un hiperparámetro? Mencione dos ejemplos.
+
+Un hiperparámetro es una configuración que se define para orientar el funcionamiento de un algoritmo y que se puede ajustar para mejorar sus predicciones. Dos ejemplos son `cp` en un árbol de regresión `rpart`, que controla la complejidad del árbol, y `mtry` en un bosque aleatorio, que indica cuántas variables se consideran como candidatas en cada división.
+
+## 4. Explique cómo funciona una validación cruzada de cinco pliegues.
+
+Primero se divide el conjunto de entrenamiento en cinco partes de tamaño similar. En la primera ronda se entrena con cuatro partes y se valida con la restante. El procedimiento se repite cinco veces, cambiando cada vez la parte utilizada para validar. Al final se resumen las métricas de las cinco rondas. De esta manera, cada parte se utiliza una vez para validar y se aprovecha mejor la información disponible.
+
+## 5. ¿Por qué no es correcto seleccionar el mejor modelo utilizando el conjunto de prueba repetidamente?
+
+Porque el conjunto de prueba debe representar datos nuevos y mantenerse separado hasta la evaluación final. Si se consulta repetidamente para escoger modelos o modificar sus configuraciones, las decisiones terminan adaptándose indirectamente a ese conjunto. Esto hace que la evaluación deje de ser independiente y puede producir una estimación demasiado optimista del desempeño.
+
+## 6. ¿Qué diferencia existe entre RMSE y MAE?
+
+El MAE calcula el promedio de los errores absolutos entre los valores reales y los predichos. El RMSE calcula la raíz del promedio de los errores al cuadrado, por lo que penaliza con mayor fuerza los errores grandes. Ambas métricas se expresan en las unidades de la variable respuesta y, en general, valores menores indican predicciones más cercanas a los valores observados.
+
+## 7. ¿Por qué un modelo con mejor desempeño predictivo no necesariamente es el más conveniente para una entidad pública?
+
+Porque una entidad pública también debe considerar la transparencia, la posibilidad de explicar y auditar las predicciones, la equidad entre la población, la estabilidad del modelo, los costos de implementación y las consecuencias de equivocarse. Un modelo puede tener un error promedio bajo, pero perjudicar sistemáticamente a ciertos municipios o grupos. Por eso la decisión no debe basarse únicamente en una métrica estadística.
+
+# .Actividad 2. Modificación del ejemplo
+
+En esta actividad se modifica el ejemplo de predicción del tiempo de resolución de trámites. Se cambia la semilla de simulación, se utiliza una partición de 70 % para entrenamiento y 30 % para prueba, se entrenan los modelos lineal, árbol y bosque aleatorio, y se aplica validación cruzada de diez pliegues.
+
+## 2.1. Generación de una nueva base de datos
+
+Se conserva la estructura de variables del ejemplo de la guía, pero se utiliza una semilla diferente (`91`) para obtener una nueva simulación.
+
+
+```{r}
+set.seed(91)
+n <- 300
+
+datos <- data.frame(
+  funcionarios = sample(4:25, n, replace = TRUE),
+  tramites_semana = round(runif(n, 40, 220)),
+  capacitacion_horas = round(runif(n, 0, 40), 1),
+  porcentaje_digital = round(runif(n, 10, 95), 1),
+  experiencia_promedio = round(runif(n, 1, 20), 1)
+)
+
+datos$tiempo_resolucion <- with(datos,
+  18 + 0.055*tramites_semana - 0.32*funcionarios -
+  0.10*capacitacion_horas - 0.075*porcentaje_digital -
+  0.12*experiencia_promedio + rnorm(n, 0, 2.8)
+)
+
+datos$tiempo_resolucion <- pmax(datos$tiempo_resolucion, 1)
+```
+
+
+## 2.2. Exploración de los datos
+
+```{r}
+str(datos)
+summary(datos)
+colSums(is.na(datos))
+```
+
+
+La estructura permite comprobar los tipos de variables y el resumen estadístico muestra sus rangos y valores centrales. La suma de valores faltantes permite revisar si existen datos ausentes antes de entrenar los modelos.
+
+
+```{r}
+ggplot(datos, aes(x = tramites_semana, y = tiempo_resolucion)) +
+  geom_point(alpha = 0.65) +
+  geom_smooth(method = "loess", se = TRUE) +
+  labs(
+    title = "Volumen de trámites y tiempo de resolución",
+    x = "Trámites recibidos por semana",
+    y = "Tiempo promedio de resolución (días)"
+  ) +
+  theme_minimal()
+```
+
+**Interpretacion:**
+
+El gráfico permite observar la relación entre el volumen de trámites y el tiempo de resolución. La tendencia visual es exploratoria y no demuestra por sí sola una relación causal.
+
+## 2.3. Separación: 70 % entrenamiento y 30 % prueba
+
+```{r}
+set.seed(91)
+
+indice <- createDataPartition(
+  y = datos$tiempo_resolucion,
+  p = 0.70,
+  list = FALSE
+)
+
+entrenamiento <- datos[indice, ]
+prueba <- datos[-indice, ]
+
+cat("Observaciones para entrenamiento:", nrow(entrenamiento), "\n")
+cat("Observaciones para prueba:", nrow(prueba), "\n")
+```
+El conjunto de entrenamiento se utiliza para ajustar y comparar los modelos. El conjunto de prueba se conserva separado para la evaluación final.
+
+## 2.4. Validación cruzada de diez pliegues
+
+```{r}
+control_10 <- trainControl(
+  method = "cv",
+  number = 10,
+  savePredictions = "final"
+)
+```
+
+La opción `number = 10` indica que el conjunto de entrenamiento se divide en diez pliegues. En cada ronda se entrena con nueve y se valida con uno. La métrica utilizada para seleccionar las configuraciones será RMSE.
+
+## 2.5. Entrenamiento de los tres modelos
+
+**Regresión lineal**
+
+```{r}
+set.seed(91)
+
+modelo_lm_2 <- train(
+  tiempo_resolucion ~ .,
+  data = entrenamiento,
+  method = "lm",
+  trControl = control_10,
+  metric = "RMSE"
+)
+modelo_lm_2
+```
+**Árbol de regresión**
+
+```{r}
+rejilla_arbol_2 <- expand.grid(
+  cp = seq(0.001, 0.05, length.out = 10)
+)
+
+set.seed(91)
+
+modelo_arbol_2 <- train(
+  tiempo_resolucion ~ .,
+  data = entrenamiento,
+  method = "rpart",
+  trControl = control_10,
+  tuneGrid = rejilla_arbol_2,
+  metric = "RMSE"
+)
+
+modelo_arbol_2
+modelo_arbol_2$bestTune
+```
+
+**Bosque aleatorio**
+
+```{r}
+rejilla_rf_2 <- expand.grid(mtry = 1:5)
+
+set.seed(91)
+
+modelo_rf_2 <- train(
+  tiempo_resolucion ~ .,
+  data = entrenamiento,
+  method = "rf",
+  trControl = control_10,
+  tuneGrid = rejilla_rf_2,
+  metric = "RMSE",
+  ntree = 300,
+  importance = TRUE
+)
+
+modelo_rf_2
+modelo_rf_2$bestTune
+```
+
+## 2.6. Comparación de RMSE, MAE y R² en validación cruzada
+
+```{r}
+modelos_2 <- list(
+  "Regresión lineal" = modelo_lm_2,
+  "Árbol de regresión" = modelo_arbol_2,
+  "Bosque aleatorio" = modelo_rf_2
+)
+
+resultados_cv_2 <- purrr::imap_dfr(modelos_2, function(modelo, nombre) {
+  resultados <- modelo$results
+  mejor <- resultados[which.min(resultados$RMSE), ]
+  data.frame(
+    Modelo = nombre,
+    RMSE = mejor$RMSE,
+    MAE = mejor$MAE,
+    R2 = mejor$Rsquared
+  )
+})
+
+resultados_cv_2 <- resultados_cv_2 %>% arrange(RMSE)
+knitr::kable(resultados_cv_2, digits = 3,
+             caption = "Comparación de modelos mediante validación cruzada de 10 pliegues")
+```
+
+
+```{r}
+comparacion_2 <- resamples(modelos_2)
+bwplot(comparacion_2, metric = "RMSE",
+       main = "Comparación del RMSE: validación cruzada de 10 pliegues")
+```
+
+**Interpretacion:**
+
+El modelo con menor RMSE en esta tabla presenta el menor error cuadrático medio durante la validación cruzada. También se revisan MAE y R²: un MAE menor representa menor error absoluto promedio y un R² mayor indica que el modelo reproduce una mayor proporción de la variabilidad observada durante la validación.
+
+## 2.7. Evaluación final con el conjunto de prueba
+
+Se selecciona el modelo que obtuvo el menor RMSE en la validación cruzada y se evalúa una sola vez con el conjunto de prueba.
+
+```{r}
+rmse_2 <- sapply(modelos_2, function(m) min(m$results$RMSE))
+nombre_ganador_2 <- names(which.min(rmse_2))
+modelo_ganador_2 <- modelos_2[[nombre_ganador_2]]
+
+predicciones_2 <- predict(modelo_ganador_2, newdata = prueba)
+
+evaluacion_2 <- postResample(
+  pred = predicciones_2,
+  obs = prueba$tiempo_resolucion
+)
+
+nombre_ganador_2
+evaluacion_2
+```
+
+```{r}
+resultado_prueba_2 <- data.frame(
+  Observado = prueba$tiempo_resolucion,
+  Predicho = as.numeric(predicciones_2)
+)
+
+ggplot(resultado_prueba_2, aes(x = Observado, y = Predicho)) +
+  geom_point(alpha = 0.7) +
+  geom_abline(intercept = 0, slope = 1, linetype = "dashed") +
+  labs(
+    title = paste("Valores observados y predichos:", nombre_ganador_2),
+    x = "Tiempo observado (días)",
+    y = "Tiempo predicho (días)"
+  ) +
+  theme_minimal()
+```
+
+**Interpretacion:**
+El modelo de regresión lineal presenta una capacidad predictiva moderada, explicando el 66.49 % de la variabilidad de los tiempos de resolución. El gráfico muestra que las predicciones siguen una tendencia similar a los valores observados, aunque existen algunas diferencias. Los resultados indican que el modelo es útil para estimar los tiempos de resolución, pero todavía presenta errores que pueden mejorarse.
+
+## 2.8. Interpretación de la actividad 2
+
+La comparación permite identificar cuál de los tres algoritmos presenta el menor RMSE en la validación cruzada de diez pliegues. La evaluación final permite comprobar si ese desempeño se mantiene en el conjunto de prueba. La conclusión definitiva debe escribirse con los valores que aparezcan al ejecutar el documento, ya que la nueva semilla genera resultados diferentes a los del ejemplo original. No se deben copiar como propios los resultados numéricos publicados en la guía.
+
+# Actividad 3. Predicción de costos de atención ciudadana
+
+Una alcaldía desea estimar el costo mensual de operación de sus puntos de atención. Para desarrollar el ejercicio se construye una base simulada con 400 observaciones y las variables indicadas por el docente.
+
+## 3.1. Generación de la base simulada
+
+La variable respuesta es `costo_mensual`, expresada en millones de pesos. Las demás variables son predictoras.
+
+```{r}
+set.seed(314)
+
+n_costos <- 400
+
+costos <- data.frame(
+  usuarios = round(runif(n_costos, 300, 5000)),
+  funcionarios = sample(2:25, n_costos, replace = TRUE),
+  horas_extra = round(runif(n_costos, 0, 160), 1),
+  porcentaje_virtual = round(runif(n_costos, 5, 95), 1),
+  area_m2 = round(runif(n_costos, 30, 500), 1)
+)
+
+costos$costo_mensual <- with(
+  costos,
+  8 +
+    0.0025 * usuarios +
+    1.15 * funcionarios +
+    0.035 * horas_extra -
+    0.025 * porcentaje_virtual +
+    0.012 * area_m2 +
+    rnorm(n_costos, mean = 0, sd = 2.5)
+)
+
+costos$costo_mensual <- pmax(costos$costo_mensual, 1)
+
+head(costos)
+```
+
+**Descripción de las variables**
+
+| Variable | Descripción | Tipo |
+|:--|:--|:--|
+| `usuarios` | Número mensual de usuarios atendidos | Cuantitativa |
+| `funcionarios` | Número de funcionarios del punto | Cuantitativa |
+| `horas_extra` | Horas extras acumuladas en el mes | Cuantitativa |
+| `porcentaje_virtual` | Porcentaje de trámites virtuales | Cuantitativa |
+| `area_m2` | Área física del punto de atención | Cuantitativa |
+| `costo_mensual` | Costo mensual de operación, en millones de pesos | Cuantitativa |
+
+## 3.2. Exploración y verificación de valores faltantes
+
+```{r}
+str(costos)
+summary(costos)
+colSums(is.na(costos))
+```
+
+La revisión de la estructura permite verificar que las variables sean cuantitativas y estén correctamente almacenadas. La comprobación de valores faltantes permite identificar si se requiere algún tratamiento antes del entrenamiento.
+
+```{r}
+ggplot(costos, aes(x = usuarios, y = costo_mensual)) +
+  geom_point(alpha = 0.6) +
+  geom_smooth(method = "loess", se = TRUE) +
+  labs(
+    title = "Usuarios atendidos y costo mensual de operación",
+    x = "Número mensual de usuarios",
+    y = "Costo mensual (millones de pesos)"
+  ) +
+  theme_minimal()
+```
+
+**Interpretacion:**
+
+El gráfico permite explorar la relación entre el número de usuarios y el costo mensual. Al tratarse de datos simulados, la tendencia responde a la fórmula utilizada para generar la base y no a registros presupuestales reales.
+
+## 3.3. Separación de entrenamiento y prueba
+
+Se utiliza una división de 70 % para entrenamiento y 30 % para prueba, manteniendo el conjunto de prueba separado de la validación cruzada.
+
+```{r}
+set.seed(314)
+
+indice_costos <- createDataPartition(
+  y = costos$costo_mensual,
+  p = 0.70,
+  list = FALSE
+)
+
+entrenamiento_costos <- costos[indice_costos, ]
+prueba_costos <- costos[-indice_costos, ]
+
+cat("Entrenamiento:", nrow(entrenamiento_costos), "observaciones\n")
+cat("Prueba:", nrow(prueba_costos), "observaciones\n")
+```
+
+## 3.4. Validación cruzada repetida de cinco pliegues
+
+```{r}
+control_costos <- trainControl(
+  method = "repeatedcv",
+  number = 5,
+  repeats = 3,
+  savePredictions = "final"
+)
+```
+
+La validación cruzada repetida utiliza cinco pliegues y repite tres veces el procedimiento. Esto permite comparar los modelos en diferentes particiones del conjunto de entrenamiento. El conjunto de prueba permanece reservado para la evaluación final.
+
+## 3.5. Entrenamiento de por lo menos tres modelos con caret
+
+**Modelo 1. Regresión lineal**
+
+```{r}
+set.seed(314)
+
+modelo_lm_3 <- train(
+  costo_mensual ~ .,
+  data = entrenamiento_costos,
+  method = "lm",
+  trControl = control_costos,
+  metric = "RMSE"
+)
+
+modelo_lm_3
+```
+
+**Modelo 2. Árbol de regresión**
+
+```{r}
+rejilla_arbol_3 <- expand.grid(
+  cp = seq(0.001, 0.05, length.out = 10)
+)
+
+set.seed(314)
+
+modelo_arbol_3 <- train(
+  costo_mensual ~ .,
+  data = entrenamiento_costos,
+  method = "rpart",
+  trControl = control_costos,
+  tuneGrid = rejilla_arbol_3,
+  metric = "RMSE"
+)
+
+modelo_arbol_3
+modelo_arbol_3$bestTune
+```
+
+**Modelo 3. Bosque aleatorio**
+
+```{r}
+rejilla_rf_3 <- expand.grid(mtry = 1:5)
+
+set.seed(314)
+
+modelo_rf_3 <- train(
+  costo_mensual ~ .,
+  data = entrenamiento_costos,
+  method = "rf",
+  trControl = control_costos,
+  tuneGrid = rejilla_rf_3,
+  metric = "RMSE",
+  ntree = 300,
+  importance = TRUE
+)
+
+modelo_rf_3
+modelo_rf_3$bestTune
+```
+
+Se ajustó el hiperparámetro `cp` para el árbol y `mtry` para el bosque aleatorio mediante `tuneGrid`. El valor óptimo se puede consultar en `bestTune`.
+
+## 3.6. Comparación de los modelos
+
+```{r}
+modelos_3 <- list(
+  "Regresión lineal" = modelo_lm_3,
+  "Árbol de regresión" = modelo_arbol_3,
+  "Bosque aleatorio" = modelo_rf_3
+)
+
+resultados_cv_3 <- purrr::imap_dfr(modelos_3, function(modelo, nombre) {
+  resultados <- modelo$results
+  mejor <- resultados[which.min(resultados$RMSE), ]
+  data.frame(
+    Modelo = nombre,
+    RMSE_CV = mejor$RMSE,
+    MAE_CV = mejor$MAE,
+    R2_CV = mejor$Rsquared
+  )
+}) %>% arrange(RMSE_CV)
+
+knitr::kable(resultados_cv_3, digits = 3,
+             caption = "Comparación de modelos para predecir costos de atención")
+```
+
+```{r}
+comparacion_3 <- resamples(modelos_3)
+bwplot(comparacion_3, metric = "RMSE",
+       main = "RMSE de los modelos en validación cruzada repetida")
+```
+**Interpretacion:**
+
+El modelo con menor RMSE promedio es el candidato seleccionado según el criterio indicado en la guía. También se revisan MAE y R² para tener una visión más completa del desempeño.
+
+## 3.7. Selección y evaluación final con el conjunto de prueba
+
+```{r}
+rmse_3 <- sapply(modelos_3, function(m) min(m$results$RMSE))
+nombre_ganador_3 <- names(which.min(rmse_3))
+modelo_ganador_3 <- modelos_3[[nombre_ganador_3]]
+
+predicciones_3 <- predict(modelo_ganador_3, newdata = prueba_costos)
+
+evaluacion_3 <- postResample(
+  pred = predicciones_3,
+  obs = prueba_costos$costo_mensual
+)
+
+nombre_ganador_3
+evaluacion_3
+```
+
+La salida de `postResample()` presenta RMSE, R² y MAE en el conjunto de prueba. Estas métricas son la referencia para describir el desempeño final sobre observaciones que no se utilizaron en el entrenamiento.
+
+## 3.8. Gráfico de valores observados frente a predichos
+
+```{r}
+resultado_costos <- data.frame(
+  Observado = prueba_costos$costo_mensual,
+  Predicho = as.numeric(predicciones_3)
+)
+
+ggplot(resultado_costos, aes(x = Observado, y = Predicho)) +
+  geom_point(alpha = 0.7) +
+  geom_abline(intercept = 0, slope = 1, linetype = "dashed") +
+  labs(
+    title = paste("Costos observados y predichos:", nombre_ganador_3),
+    x = "Costo observado (millones de pesos)",
+    y = "Costo predicho (millones de pesos)"
+  ) +
+  theme_minimal()
+```
+
+**Interpretacion:**
+
+Los puntos próximos a la línea diagonal indican predicciones cercanas a los costos observados. Las distancias mayores muestran observaciones en las que el modelo presenta errores más amplios.
+
+## 3.9. Recomendación para la alcaldía y limitaciones
+
+Con base en el procedimiento, la alcaldía podría utilizar el modelo seleccionado como herramienta de apoyo para elaborar estimaciones iniciales de los costos de operación y orientar la revisión de necesidades de personal, horas extras, espacio físico y canales virtuales. La recomendación definitiva debe considerar los valores de las métricas obtenidas al ejecutar el documento y no solamente el nombre del algoritmo.
+
+El ejercicio tiene limitaciones importantes: los datos son simulados, las relaciones entre variables fueron definidas mediante una fórmula y no se incorporan todos los factores que determinan el costo real de un punto de atención. En una aplicación institucional sería necesario trabajar con registros confiables, revisar su calidad y actualidad, incluir factores presupuestales relevantes, validar el modelo con datos de otros periodos y examinar si los errores afectan de manera desigual a determinados puntos o poblaciones. Las predicciones no deben reemplazar el análisis presupuestal ni la decisión de los responsables públicos.
+
+# Actividad 4. Análisis crítico de una aplicación pública
+
+La situación planteada presenta un modelo utilizado por una gobernación para predecir el tiempo de respuesta a solicitudes ciudadanas. El RMSE general es de 2 días; sin embargo, el error es de 5 días en municipios rurales y de 1,5 días en municipios urbanos.
+
+## 1. ¿Considera que el modelo es adecuado para todos los municipios?
+
+No se puede considerar adecuado para todos los municipios con la información presentada. Aunque el RMSE general de 2 días parece moderado, el error de 5 días en los municipios rurales muestra que el modelo tiene un desempeño considerablemente peor en ese grupo. El promedio general oculta una diferencia que debe analizarse antes de implementar el sistema en todo el territorio.
+
+## 2. ¿Qué consecuencias podría tener este desempeño desigual?
+
+Las predicciones menos precisas en municipios rurales podrían ocasionar una planeación inadecuada de los tiempos de respuesta, asignación insuficiente de personal y recursos, expectativas equivocadas para la ciudadanía y dificultades para identificar retrasos reales. También podrían profundizar desigualdades territoriales si las decisiones institucionales se basan en estimaciones que representan mejor a los municipios urbanos.
+
+## 3. ¿Qué variables o condiciones podrían explicar la diferencia?
+
+Entre las posibles explicaciones se encuentran las distancias entre veredas y cabeceras municipales, el estado de las vías, la conectividad a internet, la disponibilidad de funcionarios, la infraestructura tecnológica, el volumen y tipo de solicitudes, la dispersión de la población y las diferencias en los procedimientos administrativos. Estas son hipótesis que deben contrastarse con información real; no se puede afirmar que alguna de ellas sea la causa sin realizar análisis adicionales.
+
+## 4. ¿Qué análisis adicionales realizaría antes de implementar el modelo?
+
+Primero revisaría la calidad, cobertura y representatividad de los datos utilizados. Después compararía las métricas por municipio y por grupos territoriales, analizaría la distribución de los errores y buscaría sesgos sistemáticos. También verificaría si existen variables relevantes que no fueron incluidas, realizaría validación con datos de periodos posteriores y consultaría a los equipos que prestan el servicio en los territorios. Finalmente, comprobaría si el modelo mantiene su desempeño cuando se aplica a municipios que no participaron en el entrenamiento.
+
+## 5. ¿Qué medidas propondría para mejorar la equidad y la transparencia?
+
+Propondría ampliar y mejorar los datos de municipios rurales, incorporar variables que representen sus condiciones territoriales, evaluar el desempeño por grupos y no solo mediante un promedio general, y ajustar o desarrollar modelos cuando existan diferencias persistentes. También publicaría información comprensible sobre el propósito, las variables, las métricas y las limitaciones del modelo. La ciudadanía y los funcionarios deben contar con mecanismos para revisar decisiones apoyadas en predicciones. El sistema debe utilizarse como apoyo a la gestión pública y no como sustituto del criterio institucional ni como fundamento automático para negar servicios.
+
+## Reflexión actividad 4
+
+La calidad de un modelo público no depende únicamente de su precisión promedio. También debe analizarse quién recibe los beneficios y quién soporta los errores. Una herramienta predictiva solo resulta pertinente cuando sus resultados son suficientemente confiables para los distintos territorios, puede ser explicada y auditada, y contribuye a mejorar el servicio sin profundizar las desigualdades existentes.
+
+# Conclusiones generales
+
+El desarrollo de las cuatro actividades permite comprender que la construcción de modelos de regresión requiere un proceso ordenado: preparar los datos, separar entrenamiento y prueba, entrenar algoritmos, ajustar hiperparámetros, comparar métricas y realizar una evaluación final independiente.
+
+La validación cruzada facilita la comparación de modelos y reduce la dependencia de una única partición de los datos. Sin embargo, el conjunto de prueba debe conservarse separado hasta el momento de la evaluación final para evitar que la selección del modelo se adapte indirectamente a esos datos.
+
+La aplicación simulada a los costos de atención ciudadana muestra cómo las herramientas de `caret` pueden apoyar ejercicios de planeación pública. No obstante, las predicciones deben interpretarse teniendo en cuenta la calidad de la información, las limitaciones del ejercicio y las consecuencias de las decisiones que se tomen a partir de ellas.
+
+Finalmente, el análisis territorial evidencia que un buen resultado promedio no garantiza equidad. Las entidades públicas deben revisar los errores por municipio y grupo poblacional, procurar datos representativos y asegurar que los modelos sean transparentes, auditables y útiles para mejorar la atención a la ciudadanía.
+
+# Referencias
+
+Salgado Horta, D. (2026, 28 de noviembre). *Construcción de modelos de regresión con caret*. Escuela Superior de Administración Pública. https://dagoberto1967.github.io/Caret/
+
+Kuhn, M. (2008). Building predictive models in R using the caret package. *Journal of Statistical Software, 28*(5), 1–26. https://doi.org/10.18637/jss.v028.i05
+
+

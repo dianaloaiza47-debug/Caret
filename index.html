@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Luisa Fernanda Ferreira Giraldo Maria Alejandra Ramirez Espinoza Jenifer Vanesa Ospina Lopez Diana Cristina Patiño Loaiza">
+
+<title>MODELOS DE REGRESION CON CARET</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="index_files/libs/clipboard/clipboard.min.js"></script>
+<script src="index_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="index_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="index_files/libs/quarto-html/popper.min.js"></script>
+<script src="index_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="index_files/libs/quarto-html/anchor.min.js"></script>
+<link href="index_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="index_files/libs/quarto-html/quarto-syntax-highlighting-da6801bb47887cffec19aab6b5fb5c7d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="index_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="index_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="index_files/libs/bootstrap/bootstrap-4b064ad5cf698f245b930d8c9ed74028.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<style>html{ scroll-behavior: smooth; }</style>
+<style>
+
+      .quarto-title-block .quarto-title-banner {
+        background: #98b6ed;
+      }
+</style>
+
+
+<link rel="stylesheet" href="estilos.css">
+</head>
+
+<body class="quarto-light">
+
+<header id="title-block-header" class="quarto-title-block default page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-page-left">
+      <h1 class="title">MODELOS DE REGRESION CON CARET</h1>
+            <p class="subtitle lead">ACTIVIDADES</p>
+                      </div>
+  </div>
+    
+  <div class="quarto-title-meta-author column-page-left">
+    <div class="quarto-title-meta-heading">Autor/a</div>
+    <div class="quarto-title-meta-heading">Afiliación</div>
+    
+      <div class="quarto-title-meta-contents">
+      <p class="author">Luisa Fernanda Ferreira Giraldo<br>Maria Alejandra Ramirez Espinoza<br>Jenifer Vanesa Ospina Lopez<br>Diana Cristina Patiño Loaiza </p>
+    </div>
+    <div class="quarto-title-meta-contents">
+          <p class="affiliation">
+              <a href="https://www.esap.edu.co/">
+              Escuela Superior de Administracion Publica
+              </a>
+            </p>
+        </div>
+    </div>
+
+  <div class="quarto-title-meta column-page-left">
+
+        
+      <div>
+      <div class="quarto-title-meta-heading">Fecha de publicación</div>
+      <div class="quarto-title-meta-contents">
+        <p class="date">5 de diciembre de 2026</p>
+      </div>
+    </div>
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="page-columns page-rows-contents page-layout-full">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Tabla de contenidos</h2>
+   
+  <ul>
+  <li><a href="#introducción" id="toc-introducción" class="nav-link active" data-scroll-target="#introducción"><span class="header-section-number">1</span> .Introducción</a></li>
+  <li><a href="#preparación-del-entorno-de-trabajo" id="toc-preparación-del-entorno-de-trabajo" class="nav-link" data-scroll-target="#preparación-del-entorno-de-trabajo"><span class="header-section-number">2</span> .Preparación del entorno de trabajo</a></li>
+  <li><a href="#actividad-1.-comprensión-conceptual" id="toc-actividad-1.-comprensión-conceptual" class="nav-link" data-scroll-target="#actividad-1.-comprensión-conceptual"><span class="header-section-number">3</span> .Actividad 1. Comprensión conceptual</a>
+  <ul class="collapse">
+  <li><a href="#cuál-es-la-diferencia-entre-entrenar-y-evaluar-un-modelo-de-regresión" id="toc-cuál-es-la-diferencia-entre-entrenar-y-evaluar-un-modelo-de-regresión" class="nav-link" data-scroll-target="#cuál-es-la-diferencia-entre-entrenar-y-evaluar-un-modelo-de-regresión"><span class="header-section-number">3.1</span> 1. ¿Cuál es la diferencia entre entrenar y evaluar un modelo de regresión?</a></li>
+  <li><a href="#por-qué-se-debe-reservar-un-conjunto-de-prueba" id="toc-por-qué-se-debe-reservar-un-conjunto-de-prueba" class="nav-link" data-scroll-target="#por-qué-se-debe-reservar-un-conjunto-de-prueba"><span class="header-section-number">3.2</span> 2. ¿Por qué se debe reservar un conjunto de prueba?</a></li>
+  <li><a href="#qué-es-un-hiperparámetro-mencione-dos-ejemplos." id="toc-qué-es-un-hiperparámetro-mencione-dos-ejemplos." class="nav-link" data-scroll-target="#qué-es-un-hiperparámetro-mencione-dos-ejemplos."><span class="header-section-number">3.3</span> 3. ¿Qué es un hiperparámetro? Mencione dos ejemplos.</a></li>
+  <li><a href="#explique-cómo-funciona-una-validación-cruzada-de-cinco-pliegues." id="toc-explique-cómo-funciona-una-validación-cruzada-de-cinco-pliegues." class="nav-link" data-scroll-target="#explique-cómo-funciona-una-validación-cruzada-de-cinco-pliegues."><span class="header-section-number">3.4</span> 4. Explique cómo funciona una validación cruzada de cinco pliegues.</a></li>
+  <li><a href="#por-qué-no-es-correcto-seleccionar-el-mejor-modelo-utilizando-el-conjunto-de-prueba-repetidamente" id="toc-por-qué-no-es-correcto-seleccionar-el-mejor-modelo-utilizando-el-conjunto-de-prueba-repetidamente" class="nav-link" data-scroll-target="#por-qué-no-es-correcto-seleccionar-el-mejor-modelo-utilizando-el-conjunto-de-prueba-repetidamente"><span class="header-section-number">3.5</span> 5. ¿Por qué no es correcto seleccionar el mejor modelo utilizando el conjunto de prueba repetidamente?</a></li>
+  <li><a href="#qué-diferencia-existe-entre-rmse-y-mae" id="toc-qué-diferencia-existe-entre-rmse-y-mae" class="nav-link" data-scroll-target="#qué-diferencia-existe-entre-rmse-y-mae"><span class="header-section-number">3.6</span> 6. ¿Qué diferencia existe entre RMSE y MAE?</a></li>
+  <li><a href="#por-qué-un-modelo-con-mejor-desempeño-predictivo-no-necesariamente-es-el-más-conveniente-para-una-entidad-pública" id="toc-por-qué-un-modelo-con-mejor-desempeño-predictivo-no-necesariamente-es-el-más-conveniente-para-una-entidad-pública" class="nav-link" data-scroll-target="#por-qué-un-modelo-con-mejor-desempeño-predictivo-no-necesariamente-es-el-más-conveniente-para-una-entidad-pública"><span class="header-section-number">3.7</span> 7. ¿Por qué un modelo con mejor desempeño predictivo no necesariamente es el más conveniente para una entidad pública?</a></li>
+  </ul></li>
+  <li><a href="#actividad-2.-modificación-del-ejemplo" id="toc-actividad-2.-modificación-del-ejemplo" class="nav-link" data-scroll-target="#actividad-2.-modificación-del-ejemplo"><span class="header-section-number">4</span> .Actividad 2. Modificación del ejemplo</a>
+  <ul class="collapse">
+  <li><a href="#generación-de-una-nueva-base-de-datos" id="toc-generación-de-una-nueva-base-de-datos" class="nav-link" data-scroll-target="#generación-de-una-nueva-base-de-datos"><span class="header-section-number">4.1</span> 2.1. Generación de una nueva base de datos</a></li>
+  <li><a href="#exploración-de-los-datos" id="toc-exploración-de-los-datos" class="nav-link" data-scroll-target="#exploración-de-los-datos"><span class="header-section-number">4.2</span> 2.2. Exploración de los datos</a></li>
+  <li><a href="#separación-70-entrenamiento-y-30-prueba" id="toc-separación-70-entrenamiento-y-30-prueba" class="nav-link" data-scroll-target="#separación-70-entrenamiento-y-30-prueba"><span class="header-section-number">4.3</span> 2.3. Separación: 70 % entrenamiento y 30 % prueba</a></li>
+  <li><a href="#validación-cruzada-de-diez-pliegues" id="toc-validación-cruzada-de-diez-pliegues" class="nav-link" data-scroll-target="#validación-cruzada-de-diez-pliegues"><span class="header-section-number">4.4</span> 2.4. Validación cruzada de diez pliegues</a></li>
+  <li><a href="#entrenamiento-de-los-tres-modelos" id="toc-entrenamiento-de-los-tres-modelos" class="nav-link" data-scroll-target="#entrenamiento-de-los-tres-modelos"><span class="header-section-number">4.5</span> 2.5. Entrenamiento de los tres modelos</a></li>
+  <li><a href="#comparación-de-rmse-mae-y-r²-en-validación-cruzada" id="toc-comparación-de-rmse-mae-y-r²-en-validación-cruzada" class="nav-link" data-scroll-target="#comparación-de-rmse-mae-y-r²-en-validación-cruzada"><span class="header-section-number">4.6</span> 2.6. Comparación de RMSE, MAE y R² en validación cruzada</a></li>
+  <li><a href="#evaluación-final-con-el-conjunto-de-prueba" id="toc-evaluación-final-con-el-conjunto-de-prueba" class="nav-link" data-scroll-target="#evaluación-final-con-el-conjunto-de-prueba"><span class="header-section-number">4.7</span> 2.7. Evaluación final con el conjunto de prueba</a></li>
+  <li><a href="#interpretación-de-la-actividad-2" id="toc-interpretación-de-la-actividad-2" class="nav-link" data-scroll-target="#interpretación-de-la-actividad-2"><span class="header-section-number">4.8</span> 2.8. Interpretación de la actividad 2</a></li>
+  </ul></li>
+  <li><a href="#actividad-3.-predicción-de-costos-de-atención-ciudadana" id="toc-actividad-3.-predicción-de-costos-de-atención-ciudadana" class="nav-link" data-scroll-target="#actividad-3.-predicción-de-costos-de-atención-ciudadana"><span class="header-section-number">5</span> Actividad 3. Predicción de costos de atención ciudadana</a>
+  <ul class="collapse">
+  <li><a href="#generación-de-la-base-simulada" id="toc-generación-de-la-base-simulada" class="nav-link" data-scroll-target="#generación-de-la-base-simulada"><span class="header-section-number">5.1</span> 3.1. Generación de la base simulada</a></li>
+  <li><a href="#exploración-y-verificación-de-valores-faltantes" id="toc-exploración-y-verificación-de-valores-faltantes" class="nav-link" data-scroll-target="#exploración-y-verificación-de-valores-faltantes"><span class="header-section-number">5.2</span> 3.2. Exploración y verificación de valores faltantes</a></li>
+  <li><a href="#separación-de-entrenamiento-y-prueba" id="toc-separación-de-entrenamiento-y-prueba" class="nav-link" data-scroll-target="#separación-de-entrenamiento-y-prueba"><span class="header-section-number">5.3</span> 3.3. Separación de entrenamiento y prueba</a></li>
+  <li><a href="#validación-cruzada-repetida-de-cinco-pliegues" id="toc-validación-cruzada-repetida-de-cinco-pliegues" class="nav-link" data-scroll-target="#validación-cruzada-repetida-de-cinco-pliegues"><span class="header-section-number">5.4</span> 3.4. Validación cruzada repetida de cinco pliegues</a></li>
+  <li><a href="#entrenamiento-de-por-lo-menos-tres-modelos-con-caret" id="toc-entrenamiento-de-por-lo-menos-tres-modelos-con-caret" class="nav-link" data-scroll-target="#entrenamiento-de-por-lo-menos-tres-modelos-con-caret"><span class="header-section-number">5.5</span> 3.5. Entrenamiento de por lo menos tres modelos con caret</a></li>
+  <li><a href="#comparación-de-los-modelos" id="toc-comparación-de-los-modelos" class="nav-link" data-scroll-target="#comparación-de-los-modelos"><span class="header-section-number">5.6</span> 3.6. Comparación de los modelos</a></li>
+  <li><a href="#selección-y-evaluación-final-con-el-conjunto-de-prueba" id="toc-selección-y-evaluación-final-con-el-conjunto-de-prueba" class="nav-link" data-scroll-target="#selección-y-evaluación-final-con-el-conjunto-de-prueba"><span class="header-section-number">5.7</span> 3.7. Selección y evaluación final con el conjunto de prueba</a></li>
+  <li><a href="#gráfico-de-valores-observados-frente-a-predichos" id="toc-gráfico-de-valores-observados-frente-a-predichos" class="nav-link" data-scroll-target="#gráfico-de-valores-observados-frente-a-predichos"><span class="header-section-number">5.8</span> 3.8. Gráfico de valores observados frente a predichos</a></li>
+  <li><a href="#recomendación-para-la-alcaldía-y-limitaciones" id="toc-recomendación-para-la-alcaldía-y-limitaciones" class="nav-link" data-scroll-target="#recomendación-para-la-alcaldía-y-limitaciones"><span class="header-section-number">5.9</span> 3.9. Recomendación para la alcaldía y limitaciones</a></li>
+  </ul></li>
+  <li><a href="#actividad-4.-análisis-crítico-de-una-aplicación-pública" id="toc-actividad-4.-análisis-crítico-de-una-aplicación-pública" class="nav-link" data-scroll-target="#actividad-4.-análisis-crítico-de-una-aplicación-pública"><span class="header-section-number">6</span> Actividad 4. Análisis crítico de una aplicación pública</a>
+  <ul class="collapse">
+  <li><a href="#considera-que-el-modelo-es-adecuado-para-todos-los-municipios" id="toc-considera-que-el-modelo-es-adecuado-para-todos-los-municipios" class="nav-link" data-scroll-target="#considera-que-el-modelo-es-adecuado-para-todos-los-municipios"><span class="header-section-number">6.1</span> 1. ¿Considera que el modelo es adecuado para todos los municipios?</a></li>
+  <li><a href="#qué-consecuencias-podría-tener-este-desempeño-desigual" id="toc-qué-consecuencias-podría-tener-este-desempeño-desigual" class="nav-link" data-scroll-target="#qué-consecuencias-podría-tener-este-desempeño-desigual"><span class="header-section-number">6.2</span> 2. ¿Qué consecuencias podría tener este desempeño desigual?</a></li>
+  <li><a href="#qué-variables-o-condiciones-podrían-explicar-la-diferencia" id="toc-qué-variables-o-condiciones-podrían-explicar-la-diferencia" class="nav-link" data-scroll-target="#qué-variables-o-condiciones-podrían-explicar-la-diferencia"><span class="header-section-number">6.3</span> 3. ¿Qué variables o condiciones podrían explicar la diferencia?</a></li>
+  <li><a href="#qué-análisis-adicionales-realizaría-antes-de-implementar-el-modelo" id="toc-qué-análisis-adicionales-realizaría-antes-de-implementar-el-modelo" class="nav-link" data-scroll-target="#qué-análisis-adicionales-realizaría-antes-de-implementar-el-modelo"><span class="header-section-number">6.4</span> 4. ¿Qué análisis adicionales realizaría antes de implementar el modelo?</a></li>
+  <li><a href="#qué-medidas-propondría-para-mejorar-la-equidad-y-la-transparencia" id="toc-qué-medidas-propondría-para-mejorar-la-equidad-y-la-transparencia" class="nav-link" data-scroll-target="#qué-medidas-propondría-para-mejorar-la-equidad-y-la-transparencia"><span class="header-section-number">6.5</span> 5. ¿Qué medidas propondría para mejorar la equidad y la transparencia?</a></li>
+  <li><a href="#reflexión-actividad-4" id="toc-reflexión-actividad-4" class="nav-link" data-scroll-target="#reflexión-actividad-4"><span class="header-section-number">6.6</span> Reflexión actividad 4</a></li>
+  </ul></li>
+  <li><a href="#conclusiones-generales" id="toc-conclusiones-generales" class="nav-link" data-scroll-target="#conclusiones-generales"><span class="header-section-number">7</span> Conclusiones generales</a></li>
+  <li><a href="#referencias" id="toc-referencias" class="nav-link" data-scroll-target="#referencias"><span class="header-section-number">8</span> Referencias</a></li>
+  </ul>
+</nav>
+</div>
+<main class="content quarto-banner-title-block column-page-left" id="quarto-document-content">
+
+
+
+
+
+<div style="position:absolute; top:10px; right:10px;">
+<img src="Logo_Esap.png" width="150">
+</div>
+<style>
+body{
+  background-color:#f7f6ed;
+  font-size:130%;
+  text-align:justify;
+}
+</style>
+<section id="introducción" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> .Introducción</h1>
+<p>El presente trabajo desarrolla las actividades propuestas en el punto 11 del material <em>Construcción de modelos de regresión con caret</em>. Se abordan los conceptos de entrenamiento, evaluación, hiperparámetros y validación cruzada; posteriormente se modifica el ejemplo de clase, se construye un ejercicio de predicción de costos de atención ciudadana y se realiza un análisis crítico sobre la equidad de los modelos predictivos en municipios rurales y urbanos.</p>
+<p>Los ejercicios de simulación tienen fines académicos. Por tanto, las bases generadas no representan información real de una alcaldía o gobernación y sus resultados no deben utilizarse como cifras oficiales.</p>
+</section>
+<section id="preparación-del-entorno-de-trabajo" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> .Preparación del entorno de trabajo</h1>
+<p>Se utilizarán los paquetes <code>caret</code>, <code>tidyverse</code>, <code>rpart</code>, <code>randomForest</code> y <code>knitr</code>.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>paquetes <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"caret"</span>, <span class="st">"tidyverse"</span>, <span class="st">"rpart"</span>, <span class="st">"randomForest"</span>, <span class="st">"knitr"</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>faltantes <span class="ot">&lt;-</span> paquetes[<span class="sc">!</span>paquetes <span class="sc">%in%</span> <span class="fu">rownames</span>(<span class="fu">installed.packages</span>())]</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">length</span>(faltantes) <span class="sc">&gt;</span> <span class="dv">0</span>) {</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">install.packages</span>(faltantes, <span class="at">dependencies =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">invisible</span>(<span class="fu">lapply</span>(paquetes, library, <span class="at">character.only =</span> <span class="cn">TRUE</span>))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="actividad-1.-comprensión-conceptual" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> .Actividad 1. Comprensión conceptual</h1>
+<p>A continuación se responden con palabras propias las siete preguntas planteadas en la guía.</p>
+<section id="cuál-es-la-diferencia-entre-entrenar-y-evaluar-un-modelo-de-regresión" class="level2" data-number="3.1">
+<h2 data-number="3.1" class="anchored" data-anchor-id="cuál-es-la-diferencia-entre-entrenar-y-evaluar-un-modelo-de-regresión"><span class="header-section-number">3.1</span> 1. ¿Cuál es la diferencia entre entrenar y evaluar un modelo de regresión?</h2>
+<p>Entrenar un modelo consiste en utilizar datos conocidos para que el algoritmo aprenda la relación entre las variables explicativas y la variable que se desea predecir. Evaluar consiste en comprobar qué tan bien funciona el modelo al comparar sus predicciones con los valores reales de observaciones que no se utilizaron para ajustarlo. En otras palabras, el entrenamiento permite aprender y la evaluación permite medir el desempeño.</p>
+</section>
+<section id="por-qué-se-debe-reservar-un-conjunto-de-prueba" class="level2" data-number="3.2">
+<h2 data-number="3.2" class="anchored" data-anchor-id="por-qué-se-debe-reservar-un-conjunto-de-prueba"><span class="header-section-number">3.2</span> 2. ¿Por qué se debe reservar un conjunto de prueba?</h2>
+<p>Se reserva un conjunto de prueba para comprobar el comportamiento del modelo con datos que no participaron en el entrenamiento ni en la selección de sus parámetros. Así se obtiene una valoración más independiente de su capacidad para predecir casos nuevos y se reduce el riesgo de confiar demasiado en resultados obtenidos con los mismos datos usados para construirlo.</p>
+</section>
+<section id="qué-es-un-hiperparámetro-mencione-dos-ejemplos." class="level2" data-number="3.3">
+<h2 data-number="3.3" class="anchored" data-anchor-id="qué-es-un-hiperparámetro-mencione-dos-ejemplos."><span class="header-section-number">3.3</span> 3. ¿Qué es un hiperparámetro? Mencione dos ejemplos.</h2>
+<p>Un hiperparámetro es una configuración que se define para orientar el funcionamiento de un algoritmo y que se puede ajustar para mejorar sus predicciones. Dos ejemplos son <code>cp</code> en un árbol de regresión <code>rpart</code>, que controla la complejidad del árbol, y <code>mtry</code> en un bosque aleatorio, que indica cuántas variables se consideran como candidatas en cada división.</p>
+</section>
+<section id="explique-cómo-funciona-una-validación-cruzada-de-cinco-pliegues." class="level2" data-number="3.4">
+<h2 data-number="3.4" class="anchored" data-anchor-id="explique-cómo-funciona-una-validación-cruzada-de-cinco-pliegues."><span class="header-section-number">3.4</span> 4. Explique cómo funciona una validación cruzada de cinco pliegues.</h2>
+<p>Primero se divide el conjunto de entrenamiento en cinco partes de tamaño similar. En la primera ronda se entrena con cuatro partes y se valida con la restante. El procedimiento se repite cinco veces, cambiando cada vez la parte utilizada para validar. Al final se resumen las métricas de las cinco rondas. De esta manera, cada parte se utiliza una vez para validar y se aprovecha mejor la información disponible.</p>
+</section>
+<section id="por-qué-no-es-correcto-seleccionar-el-mejor-modelo-utilizando-el-conjunto-de-prueba-repetidamente" class="level2" data-number="3.5">
+<h2 data-number="3.5" class="anchored" data-anchor-id="por-qué-no-es-correcto-seleccionar-el-mejor-modelo-utilizando-el-conjunto-de-prueba-repetidamente"><span class="header-section-number">3.5</span> 5. ¿Por qué no es correcto seleccionar el mejor modelo utilizando el conjunto de prueba repetidamente?</h2>
+<p>Porque el conjunto de prueba debe representar datos nuevos y mantenerse separado hasta la evaluación final. Si se consulta repetidamente para escoger modelos o modificar sus configuraciones, las decisiones terminan adaptándose indirectamente a ese conjunto. Esto hace que la evaluación deje de ser independiente y puede producir una estimación demasiado optimista del desempeño.</p>
+</section>
+<section id="qué-diferencia-existe-entre-rmse-y-mae" class="level2" data-number="3.6">
+<h2 data-number="3.6" class="anchored" data-anchor-id="qué-diferencia-existe-entre-rmse-y-mae"><span class="header-section-number">3.6</span> 6. ¿Qué diferencia existe entre RMSE y MAE?</h2>
+<p>El MAE calcula el promedio de los errores absolutos entre los valores reales y los predichos. El RMSE calcula la raíz del promedio de los errores al cuadrado, por lo que penaliza con mayor fuerza los errores grandes. Ambas métricas se expresan en las unidades de la variable respuesta y, en general, valores menores indican predicciones más cercanas a los valores observados.</p>
+</section>
+<section id="por-qué-un-modelo-con-mejor-desempeño-predictivo-no-necesariamente-es-el-más-conveniente-para-una-entidad-pública" class="level2" data-number="3.7">
+<h2 data-number="3.7" class="anchored" data-anchor-id="por-qué-un-modelo-con-mejor-desempeño-predictivo-no-necesariamente-es-el-más-conveniente-para-una-entidad-pública"><span class="header-section-number">3.7</span> 7. ¿Por qué un modelo con mejor desempeño predictivo no necesariamente es el más conveniente para una entidad pública?</h2>
+<p>Porque una entidad pública también debe considerar la transparencia, la posibilidad de explicar y auditar las predicciones, la equidad entre la población, la estabilidad del modelo, los costos de implementación y las consecuencias de equivocarse. Un modelo puede tener un error promedio bajo, pero perjudicar sistemáticamente a ciertos municipios o grupos. Por eso la decisión no debe basarse únicamente en una métrica estadística.</p>
+</section>
+</section>
+<section id="actividad-2.-modificación-del-ejemplo" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> .Actividad 2. Modificación del ejemplo</h1>
+<p>En esta actividad se modifica el ejemplo de predicción del tiempo de resolución de trámites. Se cambia la semilla de simulación, se utiliza una partición de 70 % para entrenamiento y 30 % para prueba, se entrenan los modelos lineal, árbol y bosque aleatorio, y se aplica validación cruzada de diez pliegues.</p>
+<section id="generación-de-una-nueva-base-de-datos" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="generación-de-una-nueva-base-de-datos"><span class="header-section-number">4.1</span> 2.1. Generación de una nueva base de datos</h2>
+<p>Se conserva la estructura de variables del ejemplo de la guía, pero se utiliza una semilla diferente (<code>91</code>) para obtener una nueva simulación.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">91</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">300</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>datos <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">funcionarios =</span> <span class="fu">sample</span>(<span class="dv">4</span><span class="sc">:</span><span class="dv">25</span>, n, <span class="at">replace =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">tramites_semana =</span> <span class="fu">round</span>(<span class="fu">runif</span>(n, <span class="dv">40</span>, <span class="dv">220</span>)),</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">capacitacion_horas =</span> <span class="fu">round</span>(<span class="fu">runif</span>(n, <span class="dv">0</span>, <span class="dv">40</span>), <span class="dv">1</span>),</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">porcentaje_digital =</span> <span class="fu">round</span>(<span class="fu">runif</span>(n, <span class="dv">10</span>, <span class="dv">95</span>), <span class="dv">1</span>),</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">experiencia_promedio =</span> <span class="fu">round</span>(<span class="fu">runif</span>(n, <span class="dv">1</span>, <span class="dv">20</span>), <span class="dv">1</span>)</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>datos<span class="sc">$</span>tiempo_resolucion <span class="ot">&lt;-</span> <span class="fu">with</span>(datos,</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="dv">18</span> <span class="sc">+</span> <span class="fl">0.055</span><span class="sc">*</span>tramites_semana <span class="sc">-</span> <span class="fl">0.32</span><span class="sc">*</span>funcionarios <span class="sc">-</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="fl">0.10</span><span class="sc">*</span>capacitacion_horas <span class="sc">-</span> <span class="fl">0.075</span><span class="sc">*</span>porcentaje_digital <span class="sc">-</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="fl">0.12</span><span class="sc">*</span>experiencia_promedio <span class="sc">+</span> <span class="fu">rnorm</span>(n, <span class="dv">0</span>, <span class="fl">2.8</span>)</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>datos<span class="sc">$</span>tiempo_resolucion <span class="ot">&lt;-</span> <span class="fu">pmax</span>(datos<span class="sc">$</span>tiempo_resolucion, <span class="dv">1</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="exploración-de-los-datos" class="level2" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="exploración-de-los-datos"><span class="header-section-number">4.2</span> 2.2. Exploración de los datos</h2>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(datos)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>'data.frame':   300 obs. of  6 variables:
+ $ funcionarios        : int  16 19 22 9 11 23 10 14 8 9 ...
+ $ tramites_semana     : num  79 72 122 199 63 151 149 216 146 176 ...
+ $ capacitacion_horas  : num  12.8 37.8 31.3 38.5 7.4 24.5 34 1.3 30.3 19.1 ...
+ $ porcentaje_digital  : num  22.4 19.4 56.4 91.8 74.9 66.5 66.6 36.6 10.9 45.6 ...
+ $ experiencia_promedio: num  13.5 13.3 19.5 14 15.4 9.8 13.9 15.1 4.5 5.1 ...
+ $ tiempo_resolucion   : num  16.7 7.41 12.68 11.53 13.6 ...</code></pre>
+</div>
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(datos)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>  funcionarios   tramites_semana capacitacion_horas porcentaje_digital
+ Min.   : 4.00   Min.   : 40.0   Min.   : 0.10      Min.   :10.30     
+ 1st Qu.:10.00   1st Qu.: 83.0   1st Qu.: 9.90      1st Qu.:30.25     
+ Median :15.00   Median :133.0   Median :20.10      Median :49.55     
+ Mean   :14.84   Mean   :130.7   Mean   :20.20      Mean   :52.09     
+ 3rd Qu.:20.00   3rd Qu.:174.2   3rd Qu.:30.62      3rd Qu.:71.88     
+ Max.   :25.00   Max.   :219.0   Max.   :40.00      Max.   :94.80     
+ experiencia_promedio tiempo_resolucion
+ Min.   : 1.10        Min.   : 1.000   
+ 1st Qu.: 5.50        1st Qu.: 9.944   
+ Median :10.00        Median :13.405   
+ Mean   :10.07        Mean   :13.385   
+ 3rd Qu.:14.30        3rd Qu.:16.987   
+ Max.   :19.80        Max.   :24.733   </code></pre>
+</div>
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(<span class="fu">is.na</span>(datos))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>        funcionarios      tramites_semana   capacitacion_horas 
+                   0                    0                    0 
+  porcentaje_digital experiencia_promedio    tiempo_resolucion 
+                   0                    0                    0 </code></pre>
+</div>
+</div>
+<p>La estructura permite comprobar los tipos de variables y el resumen estadístico muestra sus rangos y valores centrales. La suma de valores faltantes permite revisar si existen datos ausentes antes de entrenar los modelos.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(datos, <span class="fu">aes</span>(<span class="at">x =</span> tramites_semana, <span class="at">y =</span> tiempo_resolucion)) <span class="sc">+</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.65</span>) <span class="sc">+</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"loess"</span>, <span class="at">se =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Volumen de trámites y tiempo de resolución"</span>,</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Trámites recibidos por semana"</span>,</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Tiempo promedio de resolución (días)"</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="index_files/figure-html/unnamed-chunk-4-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Interpretacion:</strong></p>
+<p>El gráfico permite observar la relación entre el volumen de trámites y el tiempo de resolución. La tendencia visual es exploratoria y no demuestra por sí sola una relación causal.</p>
+</section>
+<section id="separación-70-entrenamiento-y-30-prueba" class="level2" data-number="4.3">
+<h2 data-number="4.3" class="anchored" data-anchor-id="separación-70-entrenamiento-y-30-prueba"><span class="header-section-number">4.3</span> 2.3. Separación: 70 % entrenamiento y 30 % prueba</h2>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">91</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>indice <span class="ot">&lt;-</span> <span class="fu">createDataPartition</span>(</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">y =</span> datos<span class="sc">$</span>tiempo_resolucion,</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">p =</span> <span class="fl">0.70</span>,</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">list =</span> <span class="cn">FALSE</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>entrenamiento <span class="ot">&lt;-</span> datos[indice, ]</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>prueba <span class="ot">&lt;-</span> datos[<span class="sc">-</span>indice, ]</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Observaciones para entrenamiento:"</span>, <span class="fu">nrow</span>(entrenamiento), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Observaciones para entrenamiento: 212 </code></pre>
+</div>
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Observaciones para prueba:"</span>, <span class="fu">nrow</span>(prueba), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Observaciones para prueba: 88 </code></pre>
+</div>
+</div>
+<p>El conjunto de entrenamiento se utiliza para ajustar y comparar los modelos. El conjunto de prueba se conserva separado para la evaluación final.</p>
+</section>
+<section id="validación-cruzada-de-diez-pliegues" class="level2" data-number="4.4">
+<h2 data-number="4.4" class="anchored" data-anchor-id="validación-cruzada-de-diez-pliegues"><span class="header-section-number">4.4</span> 2.4. Validación cruzada de diez pliegues</h2>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>control_10 <span class="ot">&lt;-</span> <span class="fu">trainControl</span>(</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">"cv"</span>,</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">number =</span> <span class="dv">10</span>,</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">savePredictions =</span> <span class="st">"final"</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>La opción <code>number = 10</code> indica que el conjunto de entrenamiento se divide en diez pliegues. En cada ronda se entrena con nueve y se valida con uno. La métrica utilizada para seleccionar las configuraciones será RMSE.</p>
+</section>
+<section id="entrenamiento-de-los-tres-modelos" class="level2" data-number="4.5">
+<h2 data-number="4.5" class="anchored" data-anchor-id="entrenamiento-de-los-tres-modelos"><span class="header-section-number">4.5</span> 2.5. Entrenamiento de los tres modelos</h2>
+<p><strong>Regresión lineal</strong></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">91</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>modelo_lm_2 <span class="ot">&lt;-</span> <span class="fu">train</span>(</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  tiempo_resolucion <span class="sc">~</span> .,</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> entrenamiento,</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">"lm"</span>,</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">trControl =</span> control_10,</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">metric =</span> <span class="st">"RMSE"</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>modelo_lm_2</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Linear Regression 
+
+212 samples
+  5 predictor
+
+No pre-processing
+Resampling: Cross-Validated (10 fold) 
+Summary of sample sizes: 192, 189, 190, 192, 191, 191, ... 
+Resampling results:
+
+  RMSE      Rsquared   MAE    
+  2.787202  0.6979681  2.30343
+
+Tuning parameter 'intercept' was held constant at a value of TRUE</code></pre>
+</div>
+</div>
+<p><strong>Árbol de regresión</strong></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>rejilla_arbol_2 <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">cp =</span> <span class="fu">seq</span>(<span class="fl">0.001</span>, <span class="fl">0.05</span>, <span class="at">length.out =</span> <span class="dv">10</span>)</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">91</span>)</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>modelo_arbol_2 <span class="ot">&lt;-</span> <span class="fu">train</span>(</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>  tiempo_resolucion <span class="sc">~</span> .,</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> entrenamiento,</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">"rpart"</span>,</span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">trControl =</span> control_10,</span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">tuneGrid =</span> rejilla_arbol_2,</span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">metric =</span> <span class="st">"RMSE"</span></span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a>modelo_arbol_2</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>CART 
+
+212 samples
+  5 predictor
+
+No pre-processing
+Resampling: Cross-Validated (10 fold) 
+Summary of sample sizes: 192, 189, 190, 192, 191, 191, ... 
+Resampling results across tuning parameters:
+
+  cp           RMSE      Rsquared   MAE     
+  0.001000000  3.855749  0.4585911  3.118173
+  0.006444444  3.870514  0.4565770  3.116332
+  0.011888889  3.930689  0.4381726  3.192764
+  0.017333333  4.012973  0.4121417  3.265046
+  0.022777778  4.083293  0.3919162  3.319129
+  0.028222222  4.066412  0.3873413  3.264861
+  0.033666667  4.131151  0.3620452  3.359930
+  0.039111111  4.064366  0.3760911  3.328644
+  0.044555556  3.963079  0.4075649  3.252408
+  0.050000000  3.890491  0.4220401  3.181043
+
+RMSE was used to select the optimal model using the smallest value.
+The final value used for the model was cp = 0.001.</code></pre>
+</div>
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>modelo_arbol_2<span class="sc">$</span>bestTune</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>     cp
+1 0.001</code></pre>
+</div>
+</div>
+<p><strong>Bosque aleatorio</strong></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>rejilla_rf_2 <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(<span class="at">mtry =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>)</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">91</span>)</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>modelo_rf_2 <span class="ot">&lt;-</span> <span class="fu">train</span>(</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>  tiempo_resolucion <span class="sc">~</span> .,</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> entrenamiento,</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">"rf"</span>,</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">trControl =</span> control_10,</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">tuneGrid =</span> rejilla_rf_2,</span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">metric =</span> <span class="st">"RMSE"</span>,</span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">ntree =</span> <span class="dv">300</span>,</span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">importance =</span> <span class="cn">TRUE</span></span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a>modelo_rf_2</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Random Forest 
+
+212 samples
+  5 predictor
+
+No pre-processing
+Resampling: Cross-Validated (10 fold) 
+Summary of sample sizes: 192, 189, 190, 192, 191, 191, ... 
+Resampling results across tuning parameters:
+
+  mtry  RMSE      Rsquared   MAE     
+  1     3.314987  0.6286525  2.667395
+  2     3.139219  0.6326075  2.556557
+  3     3.082643  0.6360204  2.516955
+  4     3.134621  0.6214552  2.572755
+  5     3.152019  0.6178775  2.584132
+
+RMSE was used to select the optimal model using the smallest value.
+The final value used for the model was mtry = 3.</code></pre>
+</div>
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>modelo_rf_2<span class="sc">$</span>bestTune</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>  mtry
+3    3</code></pre>
+</div>
+</div>
+</section>
+<section id="comparación-de-rmse-mae-y-r²-en-validación-cruzada" class="level2" data-number="4.6">
+<h2 data-number="4.6" class="anchored" data-anchor-id="comparación-de-rmse-mae-y-r²-en-validación-cruzada"><span class="header-section-number">4.6</span> 2.6. Comparación de RMSE, MAE y R² en validación cruzada</h2>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>modelos_2 <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Regresión lineal"</span> <span class="ot">=</span> modelo_lm_2,</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Árbol de regresión"</span> <span class="ot">=</span> modelo_arbol_2,</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Bosque aleatorio"</span> <span class="ot">=</span> modelo_rf_2</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>resultados_cv_2 <span class="ot">&lt;-</span> purrr<span class="sc">::</span><span class="fu">imap_dfr</span>(modelos_2, <span class="cf">function</span>(modelo, nombre) {</span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>  resultados <span class="ot">&lt;-</span> modelo<span class="sc">$</span>results</span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>  mejor <span class="ot">&lt;-</span> resultados[<span class="fu">which.min</span>(resultados<span class="sc">$</span>RMSE), ]</span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(</span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">Modelo =</span> nombre,</span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">RMSE =</span> mejor<span class="sc">$</span>RMSE,</span>
+<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">MAE =</span> mejor<span class="sc">$</span>MAE,</span>
+<span id="cb25-14"><a href="#cb25-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">R2 =</span> mejor<span class="sc">$</span>Rsquared</span>
+<span id="cb25-15"><a href="#cb25-15" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb25-16"><a href="#cb25-16" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb25-17"><a href="#cb25-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-18"><a href="#cb25-18" aria-hidden="true" tabindex="-1"></a>resultados_cv_2 <span class="ot">&lt;-</span> resultados_cv_2 <span class="sc">%&gt;%</span> <span class="fu">arrange</span>(RMSE)</span>
+<span id="cb25-19"><a href="#cb25-19" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(resultados_cv_2, <span class="at">digits =</span> <span class="dv">3</span>,</span>
+<span id="cb25-20"><a href="#cb25-20" aria-hidden="true" tabindex="-1"></a>             <span class="at">caption =</span> <span class="st">"Comparación de modelos mediante validación cruzada de 10 pliegues"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Comparación de modelos mediante validación cruzada de 10 pliegues</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Modelo</th>
+<th style="text-align: right;">RMSE</th>
+<th style="text-align: right;">MAE</th>
+<th style="text-align: right;">R2</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Regresión lineal</td>
+<td style="text-align: right;">2.787</td>
+<td style="text-align: right;">2.303</td>
+<td style="text-align: right;">0.698</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Bosque aleatorio</td>
+<td style="text-align: right;">3.083</td>
+<td style="text-align: right;">2.517</td>
+<td style="text-align: right;">0.636</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Árbol de regresión</td>
+<td style="text-align: right;">3.856</td>
+<td style="text-align: right;">3.118</td>
+<td style="text-align: right;">0.459</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>comparacion_2 <span class="ot">&lt;-</span> <span class="fu">resamples</span>(modelos_2)</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bwplot</span>(comparacion_2, <span class="at">metric =</span> <span class="st">"RMSE"</span>,</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>       <span class="at">main =</span> <span class="st">"Comparación del RMSE: validación cruzada de 10 pliegues"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="index_files/figure-html/unnamed-chunk-11-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Interpretacion:</strong></p>
+<p>El modelo con menor RMSE en esta tabla presenta el menor error cuadrático medio durante la validación cruzada. También se revisan MAE y R²: un MAE menor representa menor error absoluto promedio y un R² mayor indica que el modelo reproduce una mayor proporción de la variabilidad observada durante la validación.</p>
+</section>
+<section id="evaluación-final-con-el-conjunto-de-prueba" class="level2" data-number="4.7">
+<h2 data-number="4.7" class="anchored" data-anchor-id="evaluación-final-con-el-conjunto-de-prueba"><span class="header-section-number">4.7</span> 2.7. Evaluación final con el conjunto de prueba</h2>
+<p>Se selecciona el modelo que obtuvo el menor RMSE en la validación cruzada y se evalúa una sola vez con el conjunto de prueba.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>rmse_2 <span class="ot">&lt;-</span> <span class="fu">sapply</span>(modelos_2, <span class="cf">function</span>(m) <span class="fu">min</span>(m<span class="sc">$</span>results<span class="sc">$</span>RMSE))</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>nombre_ganador_2 <span class="ot">&lt;-</span> <span class="fu">names</span>(<span class="fu">which.min</span>(rmse_2))</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>modelo_ganador_2 <span class="ot">&lt;-</span> modelos_2[[nombre_ganador_2]]</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>predicciones_2 <span class="ot">&lt;-</span> <span class="fu">predict</span>(modelo_ganador_2, <span class="at">newdata =</span> prueba)</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>evaluacion_2 <span class="ot">&lt;-</span> <span class="fu">postResample</span>(</span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">pred =</span> predicciones_2,</span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">obs =</span> prueba<span class="sc">$</span>tiempo_resolucion</span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a>nombre_ganador_2</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "Regresión lineal"</code></pre>
+</div>
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>evaluacion_2</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>     RMSE  Rsquared       MAE 
+2.7938710 0.6648964 2.1757930 </code></pre>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>resultado_prueba_2 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">Observado =</span> prueba<span class="sc">$</span>tiempo_resolucion,</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">Predicho =</span> <span class="fu">as.numeric</span>(predicciones_2)</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(resultado_prueba_2, <span class="fu">aes</span>(<span class="at">x =</span> Observado, <span class="at">y =</span> Predicho)) <span class="sc">+</span></span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_abline</span>(<span class="at">intercept =</span> <span class="dv">0</span>, <span class="at">slope =</span> <span class="dv">1</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="fu">paste</span>(<span class="st">"Valores observados y predichos:"</span>, nombre_ganador_2),</span>
+<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Tiempo observado (días)"</span>,</span>
+<span id="cb31-12"><a href="#cb31-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Tiempo predicho (días)"</span></span>
+<span id="cb31-13"><a href="#cb31-13" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb31-14"><a href="#cb31-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="index_files/figure-html/unnamed-chunk-13-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Interpretacion:</strong> El modelo de regresión lineal presenta una capacidad predictiva moderada, explicando el 66.49 % de la variabilidad de los tiempos de resolución. El gráfico muestra que las predicciones siguen una tendencia similar a los valores observados, aunque existen algunas diferencias. Los resultados indican que el modelo es útil para estimar los tiempos de resolución, pero todavía presenta errores que pueden mejorarse.</p>
+</section>
+<section id="interpretación-de-la-actividad-2" class="level2" data-number="4.8">
+<h2 data-number="4.8" class="anchored" data-anchor-id="interpretación-de-la-actividad-2"><span class="header-section-number">4.8</span> 2.8. Interpretación de la actividad 2</h2>
+<p>La comparación permite identificar cuál de los tres algoritmos presenta el menor RMSE en la validación cruzada de diez pliegues. La evaluación final permite comprobar si ese desempeño se mantiene en el conjunto de prueba. La conclusión definitiva debe escribirse con los valores que aparezcan al ejecutar el documento, ya que la nueva semilla genera resultados diferentes a los del ejemplo original. No se deben copiar como propios los resultados numéricos publicados en la guía.</p>
+</section>
+</section>
+<section id="actividad-3.-predicción-de-costos-de-atención-ciudadana" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> Actividad 3. Predicción de costos de atención ciudadana</h1>
+<p>Una alcaldía desea estimar el costo mensual de operación de sus puntos de atención. Para desarrollar el ejercicio se construye una base simulada con 400 observaciones y las variables indicadas por el docente.</p>
+<section id="generación-de-la-base-simulada" class="level2" data-number="5.1">
+<h2 data-number="5.1" class="anchored" data-anchor-id="generación-de-la-base-simulada"><span class="header-section-number">5.1</span> 3.1. Generación de la base simulada</h2>
+<p>La variable respuesta es <code>costo_mensual</code>, expresada en millones de pesos. Las demás variables son predictoras.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">314</span>)</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>n_costos <span class="ot">&lt;-</span> <span class="dv">400</span></span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>costos <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">usuarios =</span> <span class="fu">round</span>(<span class="fu">runif</span>(n_costos, <span class="dv">300</span>, <span class="dv">5000</span>)),</span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">funcionarios =</span> <span class="fu">sample</span>(<span class="dv">2</span><span class="sc">:</span><span class="dv">25</span>, n_costos, <span class="at">replace =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">horas_extra =</span> <span class="fu">round</span>(<span class="fu">runif</span>(n_costos, <span class="dv">0</span>, <span class="dv">160</span>), <span class="dv">1</span>),</span>
+<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">porcentaje_virtual =</span> <span class="fu">round</span>(<span class="fu">runif</span>(n_costos, <span class="dv">5</span>, <span class="dv">95</span>), <span class="dv">1</span>),</span>
+<span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">area_m2 =</span> <span class="fu">round</span>(<span class="fu">runif</span>(n_costos, <span class="dv">30</span>, <span class="dv">500</span>), <span class="dv">1</span>)</span>
+<span id="cb32-11"><a href="#cb32-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb32-12"><a href="#cb32-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-13"><a href="#cb32-13" aria-hidden="true" tabindex="-1"></a>costos<span class="sc">$</span>costo_mensual <span class="ot">&lt;-</span> <span class="fu">with</span>(</span>
+<span id="cb32-14"><a href="#cb32-14" aria-hidden="true" tabindex="-1"></a>  costos,</span>
+<span id="cb32-15"><a href="#cb32-15" aria-hidden="true" tabindex="-1"></a>  <span class="dv">8</span> <span class="sc">+</span></span>
+<span id="cb32-16"><a href="#cb32-16" aria-hidden="true" tabindex="-1"></a>    <span class="fl">0.0025</span> <span class="sc">*</span> usuarios <span class="sc">+</span></span>
+<span id="cb32-17"><a href="#cb32-17" aria-hidden="true" tabindex="-1"></a>    <span class="fl">1.15</span> <span class="sc">*</span> funcionarios <span class="sc">+</span></span>
+<span id="cb32-18"><a href="#cb32-18" aria-hidden="true" tabindex="-1"></a>    <span class="fl">0.035</span> <span class="sc">*</span> horas_extra <span class="sc">-</span></span>
+<span id="cb32-19"><a href="#cb32-19" aria-hidden="true" tabindex="-1"></a>    <span class="fl">0.025</span> <span class="sc">*</span> porcentaje_virtual <span class="sc">+</span></span>
+<span id="cb32-20"><a href="#cb32-20" aria-hidden="true" tabindex="-1"></a>    <span class="fl">0.012</span> <span class="sc">*</span> area_m2 <span class="sc">+</span></span>
+<span id="cb32-21"><a href="#cb32-21" aria-hidden="true" tabindex="-1"></a>    <span class="fu">rnorm</span>(n_costos, <span class="at">mean =</span> <span class="dv">0</span>, <span class="at">sd =</span> <span class="fl">2.5</span>)</span>
+<span id="cb32-22"><a href="#cb32-22" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb32-23"><a href="#cb32-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-24"><a href="#cb32-24" aria-hidden="true" tabindex="-1"></a>costos<span class="sc">$</span>costo_mensual <span class="ot">&lt;-</span> <span class="fu">pmax</span>(costos<span class="sc">$</span>costo_mensual, <span class="dv">1</span>)</span>
+<span id="cb32-25"><a href="#cb32-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-26"><a href="#cb32-26" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(costos)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>  usuarios funcionarios horas_extra porcentaje_virtual area_m2 costo_mensual
+1      765            3       154.8               94.3   306.2      14.99151
+2     1576            5        69.4               47.2   217.5      18.83781
+3     3903            5        68.3               43.1   253.2      27.76947
+4     1356            4       153.5               64.8   106.4      22.29499
+5     1251           15       130.9               82.1   343.7      36.67424
+6     1725            2       106.2               57.1   463.8      28.52622</code></pre>
+</div>
+</div>
+<p><strong>Descripción de las variables</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variable</th>
+<th style="text-align: left;">Descripción</th>
+<th style="text-align: left;">Tipo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>usuarios</code></td>
+<td style="text-align: left;">Número mensual de usuarios atendidos</td>
+<td style="text-align: left;">Cuantitativa</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>funcionarios</code></td>
+<td style="text-align: left;">Número de funcionarios del punto</td>
+<td style="text-align: left;">Cuantitativa</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>horas_extra</code></td>
+<td style="text-align: left;">Horas extras acumuladas en el mes</td>
+<td style="text-align: left;">Cuantitativa</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>porcentaje_virtual</code></td>
+<td style="text-align: left;">Porcentaje de trámites virtuales</td>
+<td style="text-align: left;">Cuantitativa</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>area_m2</code></td>
+<td style="text-align: left;">Área física del punto de atención</td>
+<td style="text-align: left;">Cuantitativa</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>costo_mensual</code></td>
+<td style="text-align: left;">Costo mensual de operación, en millones de pesos</td>
+<td style="text-align: left;">Cuantitativa</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="exploración-y-verificación-de-valores-faltantes" class="level2" data-number="5.2">
+<h2 data-number="5.2" class="anchored" data-anchor-id="exploración-y-verificación-de-valores-faltantes"><span class="header-section-number">5.2</span> 3.2. Exploración y verificación de valores faltantes</h2>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(costos)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>'data.frame':   400 obs. of  6 variables:
+ $ usuarios          : num  765 1576 3903 1356 1251 ...
+ $ funcionarios      : int  3 5 5 4 15 2 23 8 17 10 ...
+ $ horas_extra       : num  154.8 69.4 68.3 153.5 130.9 ...
+ $ porcentaje_virtual: num  94.3 47.2 43.1 64.8 82.1 57.1 31.2 7.1 32.1 94.5 ...
+ $ area_m2           : num  306 218 253 106 344 ...
+ $ costo_mensual     : num  15 18.8 27.8 22.3 36.7 ...</code></pre>
+</div>
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(costos)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>    usuarios     funcionarios    horas_extra     porcentaje_virtual
+ Min.   : 307   Min.   : 2.00   Min.   :  0.10   Min.   : 5.00     
+ 1st Qu.:1517   1st Qu.: 7.75   1st Qu.: 38.23   1st Qu.:28.48     
+ Median :2724   Median :13.00   Median : 75.40   Median :53.50     
+ Mean   :2690   Mean   :13.53   Mean   : 78.06   Mean   :50.86     
+ 3rd Qu.:3820   3rd Qu.:20.00   3rd Qu.:118.08   3rd Qu.:71.80     
+ Max.   :5000   Max.   :25.00   Max.   :158.50   Max.   :94.50     
+    area_m2      costo_mensual  
+ Min.   : 30.9   Min.   :12.55  
+ 1st Qu.:148.8   1st Qu.:27.92  
+ Median :253.3   Median :34.77  
+ Mean   :264.1   Mean   :34.79  
+ 3rd Qu.:380.0   3rd Qu.:41.66  
+ Max.   :499.6   Max.   :56.37  </code></pre>
+</div>
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(<span class="fu">is.na</span>(costos))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>          usuarios       funcionarios        horas_extra porcentaje_virtual 
+                 0                  0                  0                  0 
+           area_m2      costo_mensual 
+                 0                  0 </code></pre>
+</div>
+</div>
+<p>La revisión de la estructura permite verificar que las variables sean cuantitativas y estén correctamente almacenadas. La comprobación de valores faltantes permite identificar si se requiere algún tratamiento antes del entrenamiento.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(costos, <span class="fu">aes</span>(<span class="at">x =</span> usuarios, <span class="at">y =</span> costo_mensual)) <span class="sc">+</span></span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.6</span>) <span class="sc">+</span></span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"loess"</span>, <span class="at">se =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Usuarios atendidos y costo mensual de operación"</span>,</span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Número mensual de usuarios"</span>,</span>
+<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Costo mensual (millones de pesos)"</span></span>
+<span id="cb40-8"><a href="#cb40-8" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb40-9"><a href="#cb40-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="index_files/figure-html/unnamed-chunk-16-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Interpretacion:</strong></p>
+<p>El gráfico permite explorar la relación entre el número de usuarios y el costo mensual. Al tratarse de datos simulados, la tendencia responde a la fórmula utilizada para generar la base y no a registros presupuestales reales.</p>
+</section>
+<section id="separación-de-entrenamiento-y-prueba" class="level2" data-number="5.3">
+<h2 data-number="5.3" class="anchored" data-anchor-id="separación-de-entrenamiento-y-prueba"><span class="header-section-number">5.3</span> 3.3. Separación de entrenamiento y prueba</h2>
+<p>Se utiliza una división de 70 % para entrenamiento y 30 % para prueba, manteniendo el conjunto de prueba separado de la validación cruzada.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">314</span>)</span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>indice_costos <span class="ot">&lt;-</span> <span class="fu">createDataPartition</span>(</span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">y =</span> costos<span class="sc">$</span>costo_mensual,</span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">p =</span> <span class="fl">0.70</span>,</span>
+<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">list =</span> <span class="cn">FALSE</span></span>
+<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-9"><a href="#cb41-9" aria-hidden="true" tabindex="-1"></a>entrenamiento_costos <span class="ot">&lt;-</span> costos[indice_costos, ]</span>
+<span id="cb41-10"><a href="#cb41-10" aria-hidden="true" tabindex="-1"></a>prueba_costos <span class="ot">&lt;-</span> costos[<span class="sc">-</span>indice_costos, ]</span>
+<span id="cb41-11"><a href="#cb41-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-12"><a href="#cb41-12" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Entrenamiento:"</span>, <span class="fu">nrow</span>(entrenamiento_costos), <span class="st">"observaciones</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Entrenamiento: 280 observaciones</code></pre>
+</div>
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Prueba:"</span>, <span class="fu">nrow</span>(prueba_costos), <span class="st">"observaciones</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Prueba: 120 observaciones</code></pre>
+</div>
+</div>
+</section>
+<section id="validación-cruzada-repetida-de-cinco-pliegues" class="level2" data-number="5.4">
+<h2 data-number="5.4" class="anchored" data-anchor-id="validación-cruzada-repetida-de-cinco-pliegues"><span class="header-section-number">5.4</span> 3.4. Validación cruzada repetida de cinco pliegues</h2>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>control_costos <span class="ot">&lt;-</span> <span class="fu">trainControl</span>(</span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">"repeatedcv"</span>,</span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">number =</span> <span class="dv">5</span>,</span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">repeats =</span> <span class="dv">3</span>,</span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">savePredictions =</span> <span class="st">"final"</span></span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>La validación cruzada repetida utiliza cinco pliegues y repite tres veces el procedimiento. Esto permite comparar los modelos en diferentes particiones del conjunto de entrenamiento. El conjunto de prueba permanece reservado para la evaluación final.</p>
+</section>
+<section id="entrenamiento-de-por-lo-menos-tres-modelos-con-caret" class="level2" data-number="5.5">
+<h2 data-number="5.5" class="anchored" data-anchor-id="entrenamiento-de-por-lo-menos-tres-modelos-con-caret"><span class="header-section-number">5.5</span> 3.5. Entrenamiento de por lo menos tres modelos con caret</h2>
+<p><strong>Modelo 1. Regresión lineal</strong></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">314</span>)</span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>modelo_lm_3 <span class="ot">&lt;-</span> <span class="fu">train</span>(</span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a>  costo_mensual <span class="sc">~</span> .,</span>
+<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> entrenamiento_costos,</span>
+<span id="cb46-6"><a href="#cb46-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">"lm"</span>,</span>
+<span id="cb46-7"><a href="#cb46-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">trControl =</span> control_costos,</span>
+<span id="cb46-8"><a href="#cb46-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">metric =</span> <span class="st">"RMSE"</span></span>
+<span id="cb46-9"><a href="#cb46-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb46-10"><a href="#cb46-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb46-11"><a href="#cb46-11" aria-hidden="true" tabindex="-1"></a>modelo_lm_3</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Linear Regression 
+
+280 samples
+  5 predictor
+
+No pre-processing
+Resampling: Cross-Validated (5 fold, repeated 3 times) 
+Summary of sample sizes: 224, 224, 224, 224, 224, 224, ... 
+Resampling results:
+
+  RMSE      Rsquared   MAE     
+  2.683732  0.9182282  2.126007
+
+Tuning parameter 'intercept' was held constant at a value of TRUE</code></pre>
+</div>
+</div>
+<p><strong>Modelo 2. Árbol de regresión</strong></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>rejilla_arbol_3 <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(</span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">cp =</span> <span class="fu">seq</span>(<span class="fl">0.001</span>, <span class="fl">0.05</span>, <span class="at">length.out =</span> <span class="dv">10</span>)</span>
+<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb48-5"><a href="#cb48-5" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">314</span>)</span>
+<span id="cb48-6"><a href="#cb48-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb48-7"><a href="#cb48-7" aria-hidden="true" tabindex="-1"></a>modelo_arbol_3 <span class="ot">&lt;-</span> <span class="fu">train</span>(</span>
+<span id="cb48-8"><a href="#cb48-8" aria-hidden="true" tabindex="-1"></a>  costo_mensual <span class="sc">~</span> .,</span>
+<span id="cb48-9"><a href="#cb48-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> entrenamiento_costos,</span>
+<span id="cb48-10"><a href="#cb48-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">"rpart"</span>,</span>
+<span id="cb48-11"><a href="#cb48-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">trControl =</span> control_costos,</span>
+<span id="cb48-12"><a href="#cb48-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">tuneGrid =</span> rejilla_arbol_3,</span>
+<span id="cb48-13"><a href="#cb48-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">metric =</span> <span class="st">"RMSE"</span></span>
+<span id="cb48-14"><a href="#cb48-14" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb48-15"><a href="#cb48-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb48-16"><a href="#cb48-16" aria-hidden="true" tabindex="-1"></a>modelo_arbol_3</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>CART 
+
+280 samples
+  5 predictor
+
+No pre-processing
+Resampling: Cross-Validated (5 fold, repeated 3 times) 
+Summary of sample sizes: 224, 224, 224, 224, 224, 224, ... 
+Resampling results across tuning parameters:
+
+  cp           RMSE      Rsquared   MAE     
+  0.001000000  4.508661  0.7754943  3.681117
+  0.006444444  4.672971  0.7623715  3.796997
+  0.011888889  4.721060  0.7575475  3.813902
+  0.017333333  4.901391  0.7378884  3.954465
+  0.022777778  5.082698  0.7196303  4.108586
+  0.028222222  5.310716  0.6938295  4.276091
+  0.033666667  5.381961  0.6840267  4.382485
+  0.039111111  5.515364  0.6681160  4.460797
+  0.044555556  5.551051  0.6626942  4.494394
+  0.050000000  5.618940  0.6557147  4.560848
+
+RMSE was used to select the optimal model using the smallest value.
+The final value used for the model was cp = 0.001.</code></pre>
+</div>
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>modelo_arbol_3<span class="sc">$</span>bestTune</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>     cp
+1 0.001</code></pre>
+</div>
+</div>
+<p><strong>Modelo 3. Bosque aleatorio</strong></p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a>rejilla_rf_3 <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(<span class="at">mtry =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>)</span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">314</span>)</span>
+<span id="cb52-4"><a href="#cb52-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb52-5"><a href="#cb52-5" aria-hidden="true" tabindex="-1"></a>modelo_rf_3 <span class="ot">&lt;-</span> <span class="fu">train</span>(</span>
+<span id="cb52-6"><a href="#cb52-6" aria-hidden="true" tabindex="-1"></a>  costo_mensual <span class="sc">~</span> .,</span>
+<span id="cb52-7"><a href="#cb52-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> entrenamiento_costos,</span>
+<span id="cb52-8"><a href="#cb52-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">"rf"</span>,</span>
+<span id="cb52-9"><a href="#cb52-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">trControl =</span> control_costos,</span>
+<span id="cb52-10"><a href="#cb52-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">tuneGrid =</span> rejilla_rf_3,</span>
+<span id="cb52-11"><a href="#cb52-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">metric =</span> <span class="st">"RMSE"</span>,</span>
+<span id="cb52-12"><a href="#cb52-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">ntree =</span> <span class="dv">300</span>,</span>
+<span id="cb52-13"><a href="#cb52-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">importance =</span> <span class="cn">TRUE</span></span>
+<span id="cb52-14"><a href="#cb52-14" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb52-15"><a href="#cb52-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb52-16"><a href="#cb52-16" aria-hidden="true" tabindex="-1"></a>modelo_rf_3</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Random Forest 
+
+280 samples
+  5 predictor
+
+No pre-processing
+Resampling: Cross-Validated (5 fold, repeated 3 times) 
+Summary of sample sizes: 224, 224, 224, 224, 224, 224, ... 
+Resampling results across tuning parameters:
+
+  mtry  RMSE      Rsquared   MAE     
+  1     4.529379  0.8540591  3.612989
+  2     3.582748  0.8755162  2.893871
+  3     3.360383  0.8789986  2.722912
+  4     3.333229  0.8767155  2.718211
+  5     3.363775  0.8730039  2.733005
+
+RMSE was used to select the optimal model using the smallest value.
+The final value used for the model was mtry = 4.</code></pre>
+</div>
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a>modelo_rf_3<span class="sc">$</span>bestTune</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>  mtry
+4    4</code></pre>
+</div>
+</div>
+<p>Se ajustó el hiperparámetro <code>cp</code> para el árbol y <code>mtry</code> para el bosque aleatorio mediante <code>tuneGrid</code>. El valor óptimo se puede consultar en <code>bestTune</code>.</p>
+</section>
+<section id="comparación-de-los-modelos" class="level2" data-number="5.6">
+<h2 data-number="5.6" class="anchored" data-anchor-id="comparación-de-los-modelos"><span class="header-section-number">5.6</span> 3.6. Comparación de los modelos</h2>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a>modelos_3 <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Regresión lineal"</span> <span class="ot">=</span> modelo_lm_3,</span>
+<span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Árbol de regresión"</span> <span class="ot">=</span> modelo_arbol_3,</span>
+<span id="cb56-4"><a href="#cb56-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Bosque aleatorio"</span> <span class="ot">=</span> modelo_rf_3</span>
+<span id="cb56-5"><a href="#cb56-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb56-6"><a href="#cb56-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb56-7"><a href="#cb56-7" aria-hidden="true" tabindex="-1"></a>resultados_cv_3 <span class="ot">&lt;-</span> purrr<span class="sc">::</span><span class="fu">imap_dfr</span>(modelos_3, <span class="cf">function</span>(modelo, nombre) {</span>
+<span id="cb56-8"><a href="#cb56-8" aria-hidden="true" tabindex="-1"></a>  resultados <span class="ot">&lt;-</span> modelo<span class="sc">$</span>results</span>
+<span id="cb56-9"><a href="#cb56-9" aria-hidden="true" tabindex="-1"></a>  mejor <span class="ot">&lt;-</span> resultados[<span class="fu">which.min</span>(resultados<span class="sc">$</span>RMSE), ]</span>
+<span id="cb56-10"><a href="#cb56-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(</span>
+<span id="cb56-11"><a href="#cb56-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">Modelo =</span> nombre,</span>
+<span id="cb56-12"><a href="#cb56-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">RMSE_CV =</span> mejor<span class="sc">$</span>RMSE,</span>
+<span id="cb56-13"><a href="#cb56-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">MAE_CV =</span> mejor<span class="sc">$</span>MAE,</span>
+<span id="cb56-14"><a href="#cb56-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">R2_CV =</span> mejor<span class="sc">$</span>Rsquared</span>
+<span id="cb56-15"><a href="#cb56-15" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb56-16"><a href="#cb56-16" aria-hidden="true" tabindex="-1"></a>}) <span class="sc">%&gt;%</span> <span class="fu">arrange</span>(RMSE_CV)</span>
+<span id="cb56-17"><a href="#cb56-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb56-18"><a href="#cb56-18" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(resultados_cv_3, <span class="at">digits =</span> <span class="dv">3</span>,</span>
+<span id="cb56-19"><a href="#cb56-19" aria-hidden="true" tabindex="-1"></a>             <span class="at">caption =</span> <span class="st">"Comparación de modelos para predecir costos de atención"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Comparación de modelos para predecir costos de atención</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Modelo</th>
+<th style="text-align: right;">RMSE_CV</th>
+<th style="text-align: right;">MAE_CV</th>
+<th style="text-align: right;">R2_CV</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Regresión lineal</td>
+<td style="text-align: right;">2.684</td>
+<td style="text-align: right;">2.126</td>
+<td style="text-align: right;">0.918</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Bosque aleatorio</td>
+<td style="text-align: right;">3.333</td>
+<td style="text-align: right;">2.718</td>
+<td style="text-align: right;">0.877</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Árbol de regresión</td>
+<td style="text-align: right;">4.509</td>
+<td style="text-align: right;">3.681</td>
+<td style="text-align: right;">0.775</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb57"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a>comparacion_3 <span class="ot">&lt;-</span> <span class="fu">resamples</span>(modelos_3)</span>
+<span id="cb57-2"><a href="#cb57-2" aria-hidden="true" tabindex="-1"></a><span class="fu">bwplot</span>(comparacion_3, <span class="at">metric =</span> <span class="st">"RMSE"</span>,</span>
+<span id="cb57-3"><a href="#cb57-3" aria-hidden="true" tabindex="-1"></a>       <span class="at">main =</span> <span class="st">"RMSE de los modelos en validación cruzada repetida"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="index_files/figure-html/unnamed-chunk-23-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Interpretacion:</strong></p>
+<p>El modelo con menor RMSE promedio es el candidato seleccionado según el criterio indicado en la guía. También se revisan MAE y R² para tener una visión más completa del desempeño.</p>
+</section>
+<section id="selección-y-evaluación-final-con-el-conjunto-de-prueba" class="level2" data-number="5.7">
+<h2 data-number="5.7" class="anchored" data-anchor-id="selección-y-evaluación-final-con-el-conjunto-de-prueba"><span class="header-section-number">5.7</span> 3.7. Selección y evaluación final con el conjunto de prueba</h2>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a>rmse_3 <span class="ot">&lt;-</span> <span class="fu">sapply</span>(modelos_3, <span class="cf">function</span>(m) <span class="fu">min</span>(m<span class="sc">$</span>results<span class="sc">$</span>RMSE))</span>
+<span id="cb58-2"><a href="#cb58-2" aria-hidden="true" tabindex="-1"></a>nombre_ganador_3 <span class="ot">&lt;-</span> <span class="fu">names</span>(<span class="fu">which.min</span>(rmse_3))</span>
+<span id="cb58-3"><a href="#cb58-3" aria-hidden="true" tabindex="-1"></a>modelo_ganador_3 <span class="ot">&lt;-</span> modelos_3[[nombre_ganador_3]]</span>
+<span id="cb58-4"><a href="#cb58-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb58-5"><a href="#cb58-5" aria-hidden="true" tabindex="-1"></a>predicciones_3 <span class="ot">&lt;-</span> <span class="fu">predict</span>(modelo_ganador_3, <span class="at">newdata =</span> prueba_costos)</span>
+<span id="cb58-6"><a href="#cb58-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb58-7"><a href="#cb58-7" aria-hidden="true" tabindex="-1"></a>evaluacion_3 <span class="ot">&lt;-</span> <span class="fu">postResample</span>(</span>
+<span id="cb58-8"><a href="#cb58-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">pred =</span> predicciones_3,</span>
+<span id="cb58-9"><a href="#cb58-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">obs =</span> prueba_costos<span class="sc">$</span>costo_mensual</span>
+<span id="cb58-10"><a href="#cb58-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb58-11"><a href="#cb58-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb58-12"><a href="#cb58-12" aria-hidden="true" tabindex="-1"></a>nombre_ganador_3</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "Regresión lineal"</code></pre>
+</div>
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb60"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a>evaluacion_3</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>     RMSE  Rsquared       MAE 
+2.2279991 0.9375933 1.7621412 </code></pre>
+</div>
+</div>
+<p>La salida de <code>postResample()</code> presenta RMSE, R² y MAE en el conjunto de prueba. Estas métricas son la referencia para describir el desempeño final sobre observaciones que no se utilizaron en el entrenamiento.</p>
+</section>
+<section id="gráfico-de-valores-observados-frente-a-predichos" class="level2" data-number="5.8">
+<h2 data-number="5.8" class="anchored" data-anchor-id="gráfico-de-valores-observados-frente-a-predichos"><span class="header-section-number">5.8</span> 3.8. Gráfico de valores observados frente a predichos</h2>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb62"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a>resultado_costos <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb62-2"><a href="#cb62-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">Observado =</span> prueba_costos<span class="sc">$</span>costo_mensual,</span>
+<span id="cb62-3"><a href="#cb62-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">Predicho =</span> <span class="fu">as.numeric</span>(predicciones_3)</span>
+<span id="cb62-4"><a href="#cb62-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb62-5"><a href="#cb62-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb62-6"><a href="#cb62-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(resultado_costos, <span class="fu">aes</span>(<span class="at">x =</span> Observado, <span class="at">y =</span> Predicho)) <span class="sc">+</span></span>
+<span id="cb62-7"><a href="#cb62-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
+<span id="cb62-8"><a href="#cb62-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_abline</span>(<span class="at">intercept =</span> <span class="dv">0</span>, <span class="at">slope =</span> <span class="dv">1</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb62-9"><a href="#cb62-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb62-10"><a href="#cb62-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="fu">paste</span>(<span class="st">"Costos observados y predichos:"</span>, nombre_ganador_3),</span>
+<span id="cb62-11"><a href="#cb62-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Costo observado (millones de pesos)"</span>,</span>
+<span id="cb62-12"><a href="#cb62-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Costo predicho (millones de pesos)"</span></span>
+<span id="cb62-13"><a href="#cb62-13" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb62-14"><a href="#cb62-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="index_files/figure-html/unnamed-chunk-25-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Interpretacion:</strong></p>
+<p>Los puntos próximos a la línea diagonal indican predicciones cercanas a los costos observados. Las distancias mayores muestran observaciones en las que el modelo presenta errores más amplios.</p>
+</section>
+<section id="recomendación-para-la-alcaldía-y-limitaciones" class="level2" data-number="5.9">
+<h2 data-number="5.9" class="anchored" data-anchor-id="recomendación-para-la-alcaldía-y-limitaciones"><span class="header-section-number">5.9</span> 3.9. Recomendación para la alcaldía y limitaciones</h2>
+<p>Con base en el procedimiento, la alcaldía podría utilizar el modelo seleccionado como herramienta de apoyo para elaborar estimaciones iniciales de los costos de operación y orientar la revisión de necesidades de personal, horas extras, espacio físico y canales virtuales. La recomendación definitiva debe considerar los valores de las métricas obtenidas al ejecutar el documento y no solamente el nombre del algoritmo.</p>
+<p>El ejercicio tiene limitaciones importantes: los datos son simulados, las relaciones entre variables fueron definidas mediante una fórmula y no se incorporan todos los factores que determinan el costo real de un punto de atención. En una aplicación institucional sería necesario trabajar con registros confiables, revisar su calidad y actualidad, incluir factores presupuestales relevantes, validar el modelo con datos de otros periodos y examinar si los errores afectan de manera desigual a determinados puntos o poblaciones. Las predicciones no deben reemplazar el análisis presupuestal ni la decisión de los responsables públicos.</p>
+</section>
+</section>
+<section id="actividad-4.-análisis-crítico-de-una-aplicación-pública" class="level1" data-number="6">
+<h1 data-number="6"><span class="header-section-number">6</span> Actividad 4. Análisis crítico de una aplicación pública</h1>
+<p>La situación planteada presenta un modelo utilizado por una gobernación para predecir el tiempo de respuesta a solicitudes ciudadanas. El RMSE general es de 2 días; sin embargo, el error es de 5 días en municipios rurales y de 1,5 días en municipios urbanos.</p>
+<section id="considera-que-el-modelo-es-adecuado-para-todos-los-municipios" class="level2" data-number="6.1">
+<h2 data-number="6.1" class="anchored" data-anchor-id="considera-que-el-modelo-es-adecuado-para-todos-los-municipios"><span class="header-section-number">6.1</span> 1. ¿Considera que el modelo es adecuado para todos los municipios?</h2>
+<p>No se puede considerar adecuado para todos los municipios con la información presentada. Aunque el RMSE general de 2 días parece moderado, el error de 5 días en los municipios rurales muestra que el modelo tiene un desempeño considerablemente peor en ese grupo. El promedio general oculta una diferencia que debe analizarse antes de implementar el sistema en todo el territorio.</p>
+</section>
+<section id="qué-consecuencias-podría-tener-este-desempeño-desigual" class="level2" data-number="6.2">
+<h2 data-number="6.2" class="anchored" data-anchor-id="qué-consecuencias-podría-tener-este-desempeño-desigual"><span class="header-section-number">6.2</span> 2. ¿Qué consecuencias podría tener este desempeño desigual?</h2>
+<p>Las predicciones menos precisas en municipios rurales podrían ocasionar una planeación inadecuada de los tiempos de respuesta, asignación insuficiente de personal y recursos, expectativas equivocadas para la ciudadanía y dificultades para identificar retrasos reales. También podrían profundizar desigualdades territoriales si las decisiones institucionales se basan en estimaciones que representan mejor a los municipios urbanos.</p>
+</section>
+<section id="qué-variables-o-condiciones-podrían-explicar-la-diferencia" class="level2" data-number="6.3">
+<h2 data-number="6.3" class="anchored" data-anchor-id="qué-variables-o-condiciones-podrían-explicar-la-diferencia"><span class="header-section-number">6.3</span> 3. ¿Qué variables o condiciones podrían explicar la diferencia?</h2>
+<p>Entre las posibles explicaciones se encuentran las distancias entre veredas y cabeceras municipales, el estado de las vías, la conectividad a internet, la disponibilidad de funcionarios, la infraestructura tecnológica, el volumen y tipo de solicitudes, la dispersión de la población y las diferencias en los procedimientos administrativos. Estas son hipótesis que deben contrastarse con información real; no se puede afirmar que alguna de ellas sea la causa sin realizar análisis adicionales.</p>
+</section>
+<section id="qué-análisis-adicionales-realizaría-antes-de-implementar-el-modelo" class="level2" data-number="6.4">
+<h2 data-number="6.4" class="anchored" data-anchor-id="qué-análisis-adicionales-realizaría-antes-de-implementar-el-modelo"><span class="header-section-number">6.4</span> 4. ¿Qué análisis adicionales realizaría antes de implementar el modelo?</h2>
+<p>Primero revisaría la calidad, cobertura y representatividad de los datos utilizados. Después compararía las métricas por municipio y por grupos territoriales, analizaría la distribución de los errores y buscaría sesgos sistemáticos. También verificaría si existen variables relevantes que no fueron incluidas, realizaría validación con datos de periodos posteriores y consultaría a los equipos que prestan el servicio en los territorios. Finalmente, comprobaría si el modelo mantiene su desempeño cuando se aplica a municipios que no participaron en el entrenamiento.</p>
+</section>
+<section id="qué-medidas-propondría-para-mejorar-la-equidad-y-la-transparencia" class="level2" data-number="6.5">
+<h2 data-number="6.5" class="anchored" data-anchor-id="qué-medidas-propondría-para-mejorar-la-equidad-y-la-transparencia"><span class="header-section-number">6.5</span> 5. ¿Qué medidas propondría para mejorar la equidad y la transparencia?</h2>
+<p>Propondría ampliar y mejorar los datos de municipios rurales, incorporar variables que representen sus condiciones territoriales, evaluar el desempeño por grupos y no solo mediante un promedio general, y ajustar o desarrollar modelos cuando existan diferencias persistentes. También publicaría información comprensible sobre el propósito, las variables, las métricas y las limitaciones del modelo. La ciudadanía y los funcionarios deben contar con mecanismos para revisar decisiones apoyadas en predicciones. El sistema debe utilizarse como apoyo a la gestión pública y no como sustituto del criterio institucional ni como fundamento automático para negar servicios.</p>
+</section>
+<section id="reflexión-actividad-4" class="level2" data-number="6.6">
+<h2 data-number="6.6" class="anchored" data-anchor-id="reflexión-actividad-4"><span class="header-section-number">6.6</span> Reflexión actividad 4</h2>
+<p>La calidad de un modelo público no depende únicamente de su precisión promedio. También debe analizarse quién recibe los beneficios y quién soporta los errores. Una herramienta predictiva solo resulta pertinente cuando sus resultados son suficientemente confiables para los distintos territorios, puede ser explicada y auditada, y contribuye a mejorar el servicio sin profundizar las desigualdades existentes.</p>
+</section>
+</section>
+<section id="conclusiones-generales" class="level1" data-number="7">
+<h1 data-number="7"><span class="header-section-number">7</span> Conclusiones generales</h1>
+<p>El desarrollo de las cuatro actividades permite comprender que la construcción de modelos de regresión requiere un proceso ordenado: preparar los datos, separar entrenamiento y prueba, entrenar algoritmos, ajustar hiperparámetros, comparar métricas y realizar una evaluación final independiente.</p>
+<p>La validación cruzada facilita la comparación de modelos y reduce la dependencia de una única partición de los datos. Sin embargo, el conjunto de prueba debe conservarse separado hasta el momento de la evaluación final para evitar que la selección del modelo se adapte indirectamente a esos datos.</p>
+<p>La aplicación simulada a los costos de atención ciudadana muestra cómo las herramientas de <code>caret</code> pueden apoyar ejercicios de planeación pública. No obstante, las predicciones deben interpretarse teniendo en cuenta la calidad de la información, las limitaciones del ejercicio y las consecuencias de las decisiones que se tomen a partir de ellas.</p>
+<p>Finalmente, el análisis territorial evidencia que un buen resultado promedio no garantiza equidad. Las entidades públicas deben revisar los errores por municipio y grupo poblacional, procurar datos representativos y asegurar que los modelos sean transparentes, auditables y útiles para mejorar la atención a la ciudadanía.</p>
+</section>
+<section id="referencias" class="level1" data-number="8">
+<h1 data-number="8"><span class="header-section-number">8</span> Referencias</h1>
+<p>Salgado Horta, D. (2026, 28 de noviembre). <em>Construcción de modelos de regresión con caret</em>. Escuela Superior de Administración Pública. https://dagoberto1967.github.io/Caret/</p>
+<p>Kuhn, M. (2008). Building predictive models in R using the caret package. <em>Journal of Statistical Software, 28</em>(5), 1–26. https://doi.org/10.18637/jss.v028.i05</p>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+<script src="index_files/libs/quarto-html/zenscroll-min.js"></script>
+</body></html>
